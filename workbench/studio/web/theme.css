@@ -1,0 +1,263 @@
+/* Data Workbench "Nebula" theme: deep-space backgrounds, frosted glass panels, cyan and violet light.
+   Loaded last; it only changes colour and effects, never layout. The yellow highlighter still means
+   "this cell will change", red still means "look here", green still means "good". */
+
+:root {
+  --paper: #F3F6FD;
+  --surface: #FFFFFF;
+  --sunk: #EBF0FA;
+  --ink: #0F1A2E;
+  --ink-2: #44526B;
+  --ink-3: #6B7893;
+  --line: #DCE3F2;
+  --line-2: #C5CFE4;
+  --action: #4F46E5;
+  --action-ink: #FFFFFF;
+  --action-soft: #ECEBFF;
+  --glow: #06B6D4;
+  --mark: #FDE047;
+  --mark-soft: #FEF9C3;
+  --flag: #E11D48;
+  --flag-soft: #FFE4EA;
+  --ok: #059669;
+  --select: #E4E9FF;
+  --select-strong: #C9D2FF;
+  --grad: linear-gradient(120deg, #06B6D4 0%, #6366F1 55%, #A855F7 100%);
+  --glass: rgba(255, 255, 255, .72);
+  --glass-line: rgba(99, 102, 241, .14);
+  --aurora: radial-gradient(1100px 560px at 8% -12%, rgba(6, 182, 212, .14), transparent 70%),
+            radial-gradient(900px 620px at 104% 4%, rgba(168, 85, 247, .13), transparent 70%),
+            radial-gradient(800px 500px at 50% 120%, rgba(99, 102, 241, .10), transparent 70%);
+}
+:root[data-theme="dark"] {
+  --paper: #060A14;
+  --surface: #0C1324;
+  --sunk: #08101F;
+  --ink: #E9F1FF;
+  --ink-2: #AAB8D8;
+  --ink-3: #7A8BB2;
+  --line: #18233D;
+  --line-2: #263557;
+  --action: #22D3EE;
+  --action-ink: #04121D;
+  --action-soft: rgba(34, 211, 238, .13);
+  --glow: #22D3EE;
+  --mark: #FACC15;
+  --mark-soft: rgba(250, 204, 21, .16);
+  --flag: #FB7185;
+  --flag-soft: rgba(251, 113, 133, .14);
+  --ok: #34D399;
+  --select: rgba(34, 211, 238, .12);
+  --select-strong: rgba(34, 211, 238, .26);
+  --grad: linear-gradient(120deg, #22D3EE 0%, #818CF8 55%, #C084FC 100%);
+  --glass: rgba(10, 17, 34, .66);
+  --glass-line: rgba(129, 140, 248, .16);
+  --aurora: radial-gradient(1200px 620px at 6% -14%, rgba(34, 211, 238, .16), transparent 70%),
+            radial-gradient(1000px 680px at 106% 2%, rgba(192, 132, 252, .16), transparent 70%),
+            radial-gradient(900px 520px at 50% 125%, rgba(99, 102, 241, .14), transparent 70%);
+}
+/* chart colours: bright and distinct on both backgrounds */
+:root { --s1:#4F46E5; --s2:#06B6D4; --s3:#059669; --s4:#D97706; --s5:#DB2777; --s6:#2563EB; --s7:#9333EA; --s8:#E11D48; }
+:root[data-theme="dark"] { --s1:#22D3EE; --s2:#A78BFA; --s3:#34D399; --s4:#FBBF24; --s5:#F472B6; --s6:#60A5FA; --s7:#C084FC; --s8:#FB7185; }
+
+/* the sky */
+body { background: var(--aurora), var(--paper); background-attachment: fixed; }
+.stage, .analyze, .empty, .empty.home, .grid-wrap { background: transparent; }
+.viewbar, .statusbar { background: transparent; border-color: var(--glass-line); }
+
+/* frosted glass panels */
+.topbar, .rail, .inspector {
+  background: var(--glass); border-color: var(--glass-line);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+}
+.chart-card, .home-card, .home-tile, .home-hero, .ins-card, .ins-trend, .ins-todo, .ins-glossary, .kpi, .modal, .drawer, .hp-card, .pd-kind {
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0)), var(--glass);
+  border-color: var(--glass-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -28px rgba(0,0,0,.55);
+}
+:root:not([data-theme="dark"]) .chart-card, :root:not([data-theme="dark"]) .home-tile, :root:not([data-theme="dark"]) .ins-card {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 14px 34px -24px rgba(49,46,129,.35);
+}
+.home-hero { background: radial-gradient(120% 160% at 100% 0%, rgba(129,140,248,.16), transparent 60%), radial-gradient(90% 120% at 0% 100%, rgba(34,211,238,.10), transparent 60%), var(--glass); }
+
+/* brand and headlines */
+.brand svg rect:first-child { fill: url(#dwGrad); }
+.brand span, .empty.home h1, .pd-intro h2, .ins-head h2 {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand span { font-weight: 700; letter-spacing: .01em; }
+.home-kicker { color: var(--glow); }
+
+/* primary buttons: gradient light */
+.btn.primary {
+  background: var(--grad); border: 0; color: #04121D; font-weight: 650;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 8px 26px -10px rgba(34,211,238,.75), 0 6px 22px -12px rgba(192,132,252,.8);
+}
+:root:not([data-theme="dark"]) .btn.primary { color: #fff; }
+.btn.primary:hover { filter: brightness(1.08) saturate(1.1); }
+.btn { border-color: var(--line-2); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.btn:hover { border-color: color-mix(in srgb, var(--glow) 50%, var(--line-2)); background: var(--action-soft); }
+.btn.accent { background: var(--mark); border-color: var(--mark); color: #1F1A00; box-shadow: 0 0 22px -6px color-mix(in srgb, var(--mark) 80%, transparent); }
+
+/* view tabs and table tabs */
+.mode-switch { background: color-mix(in srgb, var(--sunk) 70%, transparent); border: 1px solid var(--glass-line); }
+.mode-switch button.on { background: var(--action-soft); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 45%, transparent), 0 0 18px -6px var(--glow); }
+.mode-switch button.on svg { color: var(--glow); }
+.tab.on { background: color-mix(in srgb, var(--surface) 80%, transparent); border-color: var(--glass-line); box-shadow: inset 0 2px 0 var(--glow); }
+.rail-switch button.on { box-shadow: inset 0 -2px 0 var(--glow); }
+
+/* inputs */
+input[type=text], input[type=search], input[type=number], select, textarea, .command-trigger, .search {
+  background: color-mix(in srgb, var(--sunk) 80%, transparent); border-color: var(--line-2);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--glow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--glow) 22%, transparent), 0 0 18px -6px var(--glow); }
+
+/* left panel actions */
+.rail-act .ic, .home-tile .ic { box-shadow: 0 0 0 1px var(--glass-line) inset; }
+.rail-act:hover { background: var(--action-soft); border-color: var(--glass-line); }
+.home-tile:hover { border-color: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent), 0 20px 40px -24px var(--glow); }
+.home-tile .ic { background: var(--action-soft); color: var(--glow); }
+
+/* the table */
+.hcol .hname { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 86%, var(--glow) 14%), var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--glow) 35%, var(--line-2)); }
+.gcell { background: var(--surface); border-color: var(--line); }
+.grow:nth-child(even) .gcell:not(.num) { background: color-mix(in srgb, var(--surface) 94%, var(--glow) 6%); }
+.grow:hover .gcell:not(.num) { background: color-mix(in srgb, var(--surface) 86%, var(--glow) 14%); }
+.gcell.num { background: var(--sunk); }
+
+/* numbers and figures */
+.pd-big { background: linear-gradient(135deg, color-mix(in srgb, var(--glow) 16%, transparent), color-mix(in srgb, #C084FC 14%, transparent)); border: 1px solid var(--glass-line); }
+.pd-big b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ins-trend .tv, .kpi b { text-shadow: 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent); }
+.rating-bar i, .dbar i, .hp-card .meter i { background: var(--grad); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--glow) 70%, transparent); }
+.step-head.now .step-n { background: var(--grad); color: #04121D; border: 0; box-shadow: 0 0 16px -4px var(--glow); }
+.pd-steps li.on { border-color: color-mix(in srgb, var(--glow) 55%, transparent); }
+.pd-steps li.on::before { background: var(--grad); color: #04121D; }
+.analyze svg.chart-svg .bar { filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 0%, transparent)); }
+svg.spark .sp-line, svg.spark .sp-proj { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--s1) 70%, transparent)); }
+
+/* messages and overlays */
+.toast { background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03) inset; }
+.toast.error { border-color: color-mix(in srgb, var(--flag) 60%, transparent); }
+.toast button { background: var(--action-soft); border-color: color-mix(in srgb, var(--glow) 40%, transparent); color: var(--ink); }
+.overlay { background: rgba(3, 6, 14, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+/* thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--glow) 45%, var(--line-2)); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ===================================================================== Nebula, turned up
+   One colour sweep across the whole window, top-left to bottom-right: cyan → indigo → violet → magenta,
+   with glowing clouds and faint stars drifting slowly behind frosted glass. */
+:root[data-theme="dark"] {
+  --paper: #050816;
+  --glass: rgba(9, 13, 32, .52);
+  --glass-line: rgba(147, 155, 255, .22);
+  --surface: #0B1128;
+  --sweep: linear-gradient(135deg, #03303F 0%, #0A1A4A 28%, #1B1257 52%, #3A1160 76%, #5A0F55 100%);
+  --clouds: radial-gradient(48% 42% at 12% 10%, rgba(34, 211, 238, .38), transparent 70%),
+            radial-gradient(40% 38% at 46% 46%, rgba(99, 102, 241, .30), transparent 72%),
+            radial-gradient(46% 44% at 78% 70%, rgba(192, 132, 252, .34), transparent 72%),
+            radial-gradient(40% 40% at 98% 100%, rgba(244, 114, 182, .34), transparent 70%);
+  --stars: radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.55), transparent 60%),
+           radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,.45), transparent 60%),
+           radial-gradient(1.4px 1.4px at 40% 80%, rgba(200,230,255,.5), transparent 60%),
+           radial-gradient(1px 1px at 85% 55%, rgba(255,255,255,.4), transparent 60%),
+           radial-gradient(1.2px 1.2px at 8% 70%, rgba(220,210,255,.45), transparent 60%);
+  --grad: linear-gradient(120deg, #22D3EE 0%, #818CF8 45%, #C084FC 75%, #F472B6 100%);
+}
+:root:not([data-theme="dark"]) {
+  --paper: #EEF2FF;
+  --glass: rgba(255, 255, 255, .62);
+  --glass-line: rgba(99, 102, 241, .20);
+  --sweep: linear-gradient(135deg, #CFF6FF 0%, #DCE4FF 30%, #E7DEFF 58%, #F5DDFB 80%, #FFDDEE 100%);
+  --clouds: radial-gradient(48% 42% at 10% 8%, rgba(6, 182, 212, .28), transparent 70%),
+            radial-gradient(40% 40% at 50% 50%, rgba(99, 102, 241, .16), transparent 72%),
+            radial-gradient(46% 44% at 80% 72%, rgba(168, 85, 247, .22), transparent 72%),
+            radial-gradient(40% 40% at 100% 100%, rgba(236, 72, 153, .22), transparent 70%);
+  --stars: none;
+  --grad: linear-gradient(120deg, #06B6D4 0%, #6366F1 45%, #A855F7 75%, #EC4899 100%);
+}
+/* The colour flow: the theme's colours travel slowly across the window, end to end, like a long wave.
+   Two very wide bands of the spectrum, mirrored so the loop has no seam, slide sideways over two minutes;
+   a second, fainter band drifts the other way and bobs gently, so the colours swell and ebb rather than
+   march. Only transforms move (the graphics card does it), so tables and typing stay just as fast. */
+:root[data-theme="dark"] {
+  --flow: linear-gradient(100deg, #03303F 0%, #0A1A4A 6%, #1B1257 12%, #3A1160 18%, #5A0F55 25%, #3A1160 32%, #1B1257 38%, #0A1A4A 44%,
+          #03303F 50%, #0A1A4A 56%, #1B1257 62%, #3A1160 68%, #5A0F55 75%, #3A1160 82%, #1B1257 88%, #0A1A4A 94%, #03303F 100%);
+  --swell: linear-gradient(80deg, transparent 0%, rgba(34, 211, 238, .16) 12%, transparent 25%, rgba(192, 132, 252, .14) 37%, transparent 50%,
+           rgba(34, 211, 238, .16) 62%, transparent 75%, rgba(192, 132, 252, .14) 87%, transparent 100%);
+}
+:root:not([data-theme="dark"]) {
+  --flow: linear-gradient(100deg, #CFF6FF 0%, #DCE4FF 6%, #E7DEFF 12%, #F5DDFB 18%, #FFDDEE 25%, #F5DDFB 32%, #E7DEFF 38%, #DCE4FF 44%,
+          #CFF6FF 50%, #DCE4FF 56%, #E7DEFF 62%, #F5DDFB 68%, #FFDDEE 75%, #F5DDFB 82%, #E7DEFF 88%, #DCE4FF 94%, #CFF6FF 100%);
+  --swell: linear-gradient(80deg, transparent 0%, rgba(6, 182, 212, .12) 12%, transparent 25%, rgba(168, 85, 247, .10) 37%, transparent 50%,
+           rgba(6, 182, 212, .12) 62%, transparent 75%, rgba(168, 85, 247, .10) 87%, transparent 100%);
+}
+html { background: var(--sweep); }
+body { background: var(--sweep); background-attachment: fixed; }
+html[data-motion="on"] body { background: transparent; }
+html[data-motion="on"]::before, html[data-motion="on"]::after,
+html[data-motion="on"] .flow-backdrop::before, html[data-motion="on"] .flow-backdrop::after {
+  content: ''; position: fixed; top: -10vh; left: 0; height: 120vh; width: 400vw; z-index: -2; pointer-events: none; will-change: transform;
+}
+html[data-motion="on"]::before, html[data-motion="on"] .flow-backdrop::before { background: var(--flow); animation: flow-across 25s linear infinite; }
+html[data-motion="on"]::after, html[data-motion="on"] .flow-backdrop::after { background: var(--swell); animation: flow-back 35s linear infinite, flow-swell 7s ease-in-out infinite alternate; }
+/* full-window pages that sit over the app (Enrollment & Retention) get their own copy of the flow */
+.flow-backdrop { position: fixed; inset: 0; z-index: 59; background: var(--sweep); pointer-events: none; overflow: hidden; }
+.flow-backdrop[hidden] { display: none; }
+html[data-motion="on"] .flow-backdrop::before, html[data-motion="on"] .flow-backdrop::after { z-index: 0; }
+@keyframes flow-across { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-200vw, 0, 0); } }
+@keyframes flow-back { from { transform: translate3d(-200vw, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes flow-swell { from { translate: 0 -3vh; opacity: .55; } to { translate: 0 3vh; opacity: 1; } }
+html[data-motion="off"] body::before, html[data-motion="off"] body::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="on"]::before, html[data-motion="on"]::after,
+  html[data-motion="on"] .flow-backdrop::before, html[data-motion="on"] .flow-backdrop::after, .er-page::before { animation: none; }
+}
+body::before, body::after { content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none; }
+body::before { background: var(--clouds); filter: blur(10px); animation: nebula-drift 12s ease-in-out infinite alternate; }
+body::after { background: var(--stars); background-size: 340px 340px; opacity: .9; animation: stars-drift 120s linear infinite; }
+@keyframes nebula-drift {
+  0%   { transform: translate3d(-2%, -2%, 0) scale(1); }
+  50%  { transform: translate3d(2%, 1%, 0) scale(1.05); }
+  100% { transform: translate3d(-1%, 3%, 0) scale(1.02); }
+}
+@keyframes stars-drift { to { background-position: 340px 340px; } }
+
+/* glass lets the sweep through; the table stays solid so numbers are easy to read */
+.topbar, .rail, .inspector { background: var(--glass); }
+.topbar { position: relative; }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grad); opacity: .85; box-shadow: 0 0 14px rgba(129,140,248,.7); }
+.rail { border-right: 1px solid var(--glass-line); }
+.inspector { border-left: 1px solid var(--glass-line); }
+.chart-card, .home-card, .home-tile, .home-hero, .ins-card, .ins-trend, .ins-todo, .ins-glossary, .kpi, .hp-card, .pd-kind {
+  position: relative; border-color: var(--glass-line);
+}
+/* cards get a faint gradient rim, brighter on hover */
+.ins-card::before, .home-tile::before, .chart-card::before, .ins-trend::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--grad); opacity: .28; transition: opacity .25s;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.ins-card:hover::before, .home-tile:hover::before, .chart-card:hover::before, .ins-trend:hover::before { opacity: .75; }
+.brand span { filter: drop-shadow(0 0 12px rgba(129,140,248,.55)); }
+.btn.primary { background: var(--grad); background-size: 160% 100%; transition: background-position .5s, filter .2s; }
+.btn.primary:hover { background-position: 100% 0; }
+.mode-switch button.on { background: linear-gradient(120deg, color-mix(in srgb, #22D3EE 22%, transparent), color-mix(in srgb, #C084FC 22%, transparent)); }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+/* sample data picker */
+.sample-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 8px 0 4px; }
+.sample-card { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--glass-line); color: var(--ink); transition: transform .15s, box-shadow .2s, border-color .2s; }
+.sample-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 14px 30px -18px var(--glow); }
+.sample-card b { font-size: 14.5px; }
+.sample-card small { color: var(--ink-2); line-height: 1.4; }
+.sample-ic { font-size: 22px; }

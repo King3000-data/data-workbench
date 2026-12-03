@@ -1,0 +1,1165 @@
+{
+"extract_values": [
+[
+"Notes"
+],
+[
+[
+"Contact: ANA+info@example.edu; backup b@example.edu"
+]
+],
+[
+"Extracted value"
+],
+[
+[
+"ana+info@example.edu; b@example.edu"
+]
+],
+"Emails → All unique. Optional spacing / [at] / [dot] repair, or a custom capture rule.",
+"Working table"
+],
+"profile": [
+[
+"Phone"
+],
+[
+[
+"4095551234"
+],
+[
+"ana@example.edu"
+]
+],
+[
+"Type",
+"Count"
+],
+[
+[
+"Phone",
+"1"
+],
+[
+"Email",
+"1"
+]
+],
+"Review patterns to see mixed values and format variations; no data cells are changed.",
+"Pattern review"
+],
+"route_values": [
+[
+"Phone",
+"Email"
+],
+[
+[
+"ana@example.edu",
+""
+]
+],
+[
+"Phone",
+"Email"
+],
+[
+[
+"ana@example.edu",
+"ana@example.edu"
+]
+],
+"Fill blank destinations; route recognized Email to Email. Original source text is retained.",
+"Working table"
+],
+"extract_names": [
+[
+"Service"
+],
+[
+[
+"In-Person Appointment - Aidan Coleman"
+]
+],
+[
+"Extracted name"
+],
+[
+[
+"Aidan Coleman"
+]
+],
+"After delimiter: space-dash-space. Optional blank-column / required-text / excluded-word conditions.",
+"Working table"
+],
+"lookup_records": [
+[
+"Source",
+"Name / email",
+"ID"
+],
+[
+[
+"Working",
+"Aidan Coleman",
+""
+],
+[
+"Reference",
+"COLEMAN, AIDAN",
+"L12345678"
+]
+],
+[
+"Chosen output"
+],
+[
+[
+"L12345678"
+]
+],
+"Map any names, emails or LNumbers. Pick the return field in each reference mapping.",
+"Working table"
+],
+"trim": [
+[
+"Name"
+],
+[
+[
+"  Ana   King  "
+]
+],
+[
+"Name"
+],
+[
+[
+"Ana King"
+]
+],
+"Selected text column; normalize spaces.",
+"Working table"
+],
+"repair": [
+[
+"Name"
+],
+[
+[
+"JosÃ©"
+]
+],
+[
+"Name"
+],
+[
+[
+"José"
+]
+],
+"Default Unicode repair; review uncertain repairs.",
+"Working table"
+],
+"punctuation": [
+[
+"Name"
+],
+[
+[
+"Na’ry’ O’Neil"
+]
+],
+[
+"Name"
+],
+[
+[
+"Na’ry O’Neil"
+]
+],
+"Remove word-ending apostrophes; keep internal punctuation.",
+"Working table"
+],
+"name_order": [
+[
+"Name"
+],
+[
+[
+"Jared Michael King"
+]
+],
+[
+"Formatted name"
+],
+[
+[
+"King, Jared Michael"
+]
+],
+"Order: Last, First Middle; output: Formatted name.",
+"Working table"
+],
+"proper": [
+[
+"Name"
+],
+[
+[
+"JANE SMITH"
+]
+],
+[
+"Name"
+],
+[
+[
+"Jane Smith"
+]
+],
+"Capitalize names; lowercase remaining letters enabled.",
+"Working table"
+],
+"lower": [
+[
+"Text"
+],
+[
+[
+"HELLO"
+]
+],
+[
+"Text"
+],
+[
+[
+"hello"
+]
+],
+"Select the text column.",
+"Working table"
+],
+"upper": [
+[
+"Text"
+],
+[
+[
+"hello"
+]
+],
+[
+"Text"
+],
+[
+[
+"HELLO"
+]
+],
+"Select the text column.",
+"Working table"
+],
+"replace": [
+[
+"Text"
+],
+[
+[
+"Fall 2025"
+]
+],
+[
+"Text"
+],
+[
+[
+"Fall 2026"
+]
+],
+"Find: 2025; replace with: 2026.",
+"Working table"
+],
+"split": [
+[
+"Name"
+],
+[
+[
+"Ana;King"
+]
+],
+[
+"First",
+"Last"
+],
+[
+[
+"Ana",
+"King"
+]
+],
+"Delimiter: ;  New names: First | Last.",
+"Working table"
+],
+"combine": [
+[
+"Source A",
+"Source B",
+"Target"
+],
+[
+[
+"Ana",
+"Maria",
+""
+],
+[
+"Joe",
+"Jim",
+"Existing"
+]
+],
+[
+"Target"
+],
+[
+[
+"Ana; Maria"
+],
+[
+"Existing"
+]
+],
+"Join values; delimiter ; ; target Target; Fill blanks only. Source priority and row conditions are configurable.",
+"Working table"
+],
+"extract": [
+[
+"Notes"
+],
+[
+[
+"Student L12345678 booked"
+]
+],
+[
+"Student ID"
+],
+[
+[
+"L12345678"
+]
+],
+"Select Notes; output: Student ID.",
+"Working table"
+],
+"merge": [
+[
+"A",
+"B"
+],
+[
+[
+"L12345678",
+"L12345678; L23456789"
+]
+],
+[
+"Combined IDs"
+],
+[
+[
+"L12345678; L23456789"
+]
+],
+"Select A and B; keep each ID once.",
+"Working table"
+],
+"normalize_id": [
+[
+"ID"
+],
+[
+[
+" l12345678 "
+]
+],
+[
+"ID"
+],
+[
+[
+"L12345678"
+]
+],
+"Normalize a standalone ID; invalid values are flagged.",
+"Working table"
+],
+"phone": [
+[
+"Phone"
+],
+[
+[
+"4095551234"
+]
+],
+[
+"Phone"
+],
+[
+[
+"(409) 555-1234"
+]
+],
+"Normalize US ten-digit phone numbers.",
+"Working table"
+],
+"clean_email": [
+[
+"Email"
+],
+[
+[
+" ANA@EXAMPLE.EDU "
+]
+],
+[
+"Email"
+],
+[
+[
+"ana@example.edu"
+]
+],
+"Trim spaces and lowercase email addresses.",
+"Working table"
+],
+"compare_columns": [
+[
+"A",
+"B"
+],
+[
+[
+"L12345678",
+"L12345678"
+],
+[
+"L23456789",
+"L34567890"
+]
+],
+[
+"Comparison"
+],
+[
+[
+"Match"
+],
+[
+"Different"
+]
+],
+"Same row → Status. Anywhere searches all of B.",
+"Working table"
+],
+"identity": [
+[
+"Source",
+"Email",
+"ID"
+],
+[
+[
+"Working",
+"ana@example.edu",
+""
+],
+[
+"Reference",
+"ana@example.edu",
+"L12345678"
+]
+],
+[
+"Matched LNumber"
+],
+[
+[
+"L12345678"
+]
+],
+"Map working email, reference email and reference LNumber.",
+"Working table"
+],
+"flag_match": [
+[
+"Source",
+"Key"
+],
+[
+[
+"Working",
+"A"
+],
+[
+"Reference",
+"A"
+]
+],
+[
+"Match status"
+],
+[
+[
+"Match"
+]
+],
+"Map working Key to reference Key.",
+"Working table"
+],
+"match": [
+[
+"Source",
+"Key",
+"Value"
+],
+[
+[
+"Working",
+"A",
+""
+],
+[
+"Reference",
+"A",
+"Active"
+]
+],
+[
+"Matched value"
+],
+[
+[
+"Active"
+]
+],
+"Map Key → Key; return reference Value.",
+"Working table"
+],
+"update": [
+[
+"Source",
+"Key",
+"Email"
+],
+[
+[
+"Working",
+"A",
+""
+],
+[
+"Reference",
+"A",
+"ana@example.edu"
+]
+],
+[
+"Key",
+"Email"
+],
+[
+[
+"A",
+"ana@example.edu"
+]
+],
+"Match Key; map reference Email to working Email; Fill blanks.",
+"Working table"
+],
+"append": [
+[
+"Source",
+"Key"
+],
+[
+[
+"Working",
+"A"
+],
+[
+"Reference",
+"B"
+]
+],
+[
+"Key"
+],
+[
+[
+"A"
+],
+[
+"B"
+]
+],
+"Map reference fields to working fields; Entire table.",
+"Working table"
+],
+"join": [
+[
+"Source",
+"Key",
+"Department"
+],
+[
+[
+"Working",
+"A",
+""
+],
+[
+"Reference",
+"A",
+"Science"
+]
+],
+[
+"Key",
+"Reference Dept"
+],
+[
+[
+"A",
+"Science"
+]
+],
+"Match Key; return reference Department with a prefix.",
+"Working table"
+],
+"compare": [
+[
+"Source",
+"Key",
+"Value"
+],
+[
+[
+"Working",
+"A",
+"New"
+],
+[
+"Reference",
+"A",
+"Old"
+]
+],
+[
+"Key",
+"Comparison"
+],
+[
+[
+"A",
+"Changed"
+]
+],
+"Map keys and value pair; Entire table.",
+"Working table"
+],
+"compare_all": [
+[
+"Source",
+"Key"
+],
+[
+[
+"Working",
+"A"
+],
+[
+"Reference",
+"B"
+]
+],
+[
+"Key",
+"Change Status"
+],
+[
+[
+"A",
+"Added"
+],
+[
+"B",
+"Removed"
+]
+],
+"Working is current; reference is previous; Entire table.",
+"Working table"
+],
+"duplicates": [
+[
+"Key"
+],
+[
+[
+"A"
+],
+[
+"A"
+],
+[
+"B"
+]
+],
+[
+"Key",
+"Duplicate Count"
+],
+[
+[
+"A",
+"1"
+],
+[
+"A",
+"1"
+],
+[
+"B",
+"0"
+]
+],
+"Select Key; count other occurrences, not the current row.",
+"Working table"
+],
+"deduplicate": [
+[
+"Key"
+],
+[
+[
+"A"
+],
+[
+"A"
+],
+[
+"B"
+]
+],
+[
+"Key"
+],
+[
+[
+"A"
+],
+[
+"B"
+]
+],
+"Select duplicate key fields; keep first occurrence.",
+"Working table"
+],
+"required": [
+[
+"Name"
+],
+[
+[
+""
+],
+[
+"Ana"
+]
+],
+[
+"Row",
+"Review"
+],
+[
+[
+"1",
+"CHECK REQUIRED"
+],
+[
+"2",
+"Present"
+]
+],
+"Required field: Name. Diagnostics stay outside saved data.",
+"Quality report"
+],
+"email": [
+[
+"Email"
+],
+[
+[
+"not-an-email"
+]
+],
+[
+"Row",
+"Review"
+],
+[
+[
+"1",
+"CHECK EMAIL"
+]
+],
+"Validate email syntax; does not verify deliverability.",
+"Quality report"
+],
+"pattern": [
+[
+"Code"
+],
+[
+[
+"ABC"
+],
+[
+"123"
+]
+],
+[
+"Row",
+"Review"
+],
+[
+[
+"1",
+"Valid"
+],
+[
+"2",
+"CHECK PATTERN"
+]
+],
+"Full-cell regular expression: [A-Z]{3}.",
+"Quality report"
+],
+"allowed": [
+[
+"Status"
+],
+[
+[
+"Active"
+],
+[
+"Unknown"
+]
+],
+[
+"Row",
+"Review"
+],
+[
+[
+"1",
+"Allowed"
+],
+[
+"2",
+"CHECK VALUE"
+]
+],
+"Allowed values: Active | Inactive.",
+"Quality report"
+],
+"format": [
+[
+"When"
+],
+[
+[
+"2026-10-29 09:30:00"
+]
+],
+[
+"When"
+],
+[
+[
+"10/29/2026"
+]
+],
+"Date format: mm/dd/yyyy. Underlying time stays unless removed.",
+"Working display"
+],
+"fill": [
+[
+"Status"
+],
+[
+[
+""
+],
+[
+"Active"
+]
+],
+[
+"Status"
+],
+[
+[
+"Unknown"
+],
+[
+"Active"
+]
+],
+"Fill blank cells with Unknown.",
+"Working table"
+],
+"fill_down": [
+[
+"Group"
+],
+[
+[
+"Science"
+],
+[
+""
+]
+],
+[
+"Group"
+],
+[
+[
+"Science"
+],
+[
+"Science"
+]
+],
+"Copy preceding populated values within the row scope.",
+"Working table"
+],
+"fill_up": [
+[
+"Group"
+],
+[
+[
+""
+],
+[
+"Science"
+]
+],
+[
+"Group"
+],
+[
+[
+"Science"
+],
+[
+"Science"
+]
+],
+"Copy following populated values within the row scope.",
+"Working table"
+],
+"numeric": [
+[
+"Amount"
+],
+[
+[
+"1,234.50"
+]
+],
+[
+"Amount"
+],
+[
+[
+"1234.5"
+]
+],
+"Enable valid US thousands separators.",
+"Working table"
+],
+"date": [
+[
+"When"
+],
+[
+[
+"10/29/2026"
+]
+],
+[
+"When"
+],
+[
+[
+"2026-10-29"
+]
+],
+"Automatic or an explicit input format; invalid values stay unchanged by default.",
+"Working table"
+],
+"formula": [
+[
+"Credits",
+"Rate"
+],
+[
+[
+"3",
+"100"
+]
+],
+[
+"Cost"
+],
+[
+[
+"300"
+]
+],
+"Formula: =VALUE([Credits])*VALUE([Rate]); output: Cost.",
+"Working table"
+],
+"sort": [
+[
+"Amount"
+],
+[
+[
+"20"
+],
+[
+"3"
+]
+],
+[
+"Amount"
+],
+[
+[
+"3"
+],
+[
+"20"
+]
+],
+"Numeric ascending sort; Entire table.",
+"Working table"
+],
+"group": [
+[
+"Dept"
+],
+[
+[
+"Science"
+],
+[
+"Science"
+],
+[
+"Arts"
+]
+],
+[
+"Dept",
+"Count"
+],
+[
+[
+"Arts",
+"1"
+],
+[
+"Science",
+"2"
+]
+],
+"Group by Dept; aggregation: count; Entire table.",
+"Summary table"
+],
+"pivot": [
+[
+"Dept",
+"Term",
+"Value"
+],
+[
+[
+"Science",
+"Fall",
+"2"
+],
+[
+"Science",
+"Spring",
+"3"
+]
+],
+[
+"Dept",
+"Fall",
+"Spring"
+],
+[
+[
+"Science",
+"2",
+"3"
+]
+],
+"Group: Dept; headings: Term; values: Value; sum.",
+"Summary table"
+],
+"unpivot": [
+[
+"ID",
+"Fall",
+"Spring"
+],
+[
+[
+"A",
+"2",
+"3"
+]
+],
+[
+"ID",
+"Field",
+"Value"
+],
+[
+[
+"A",
+"Fall",
+"2"
+],
+[
+"A",
+"Spring",
+"3"
+]
+],
+"Select Fall and Spring; retain ID; Entire table.",
+"Working table"
+]
+}
