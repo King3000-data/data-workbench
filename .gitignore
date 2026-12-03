@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+logs/
+*.log
+# never commit real data
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+*.parquet
+*.dwproj

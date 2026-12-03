@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A1A4A">
+<link rel="manifest" href="/static/manifest.json">
+<title>Data Workbench</title>
+<link rel="icon" type="image/png" href="/static/icon.png">
+<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232457D6'/%3E%3Crect x='7' y='9' width='18' height='4' rx='1' fill='%23fff'/%3E%3Crect x='7' y='15' width='18' height='4' rx='1' fill='%23FFE45C'/%3E%3Crect x='7' y='21' width='11' height='4' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/predict.css">
+<link rel="stylesheet" href="/static/insights.css">
+<link rel="stylesheet" href="/static/theme.css">
+<script>window.DW_TOKEN='__TOKEN__';window.DW_VERSION='__VERSION__';</script>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand" id="brand" role="button" tabindex="0" title="Home: Data Workbench __VERSION__">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dwGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".55" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="url(#dwGrad)"/><rect x="7" y="9" width="18" height="4" rx="1" fill="#fff"/><rect x="7" y="15" width="18" height="4" rx="1" fill="var(--mark)"/><rect x="7" y="21" width="11" height="4" rx="1" fill="#fff"/></svg>
+      <span>Data Workbench</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Open tables"></nav>
+    <button class="command-trigger" id="commandTrigger" title="Find any tool, table or action (Ctrl+K)">
+      <span>Find a tool or action…</span><kbd>Ctrl K</kbd>
+    </button>
+    <div class="top-actions">
+      <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button class="btn" id="saveBtn" title="Save a copy (Ctrl+S). Your original file is never changed.">Save copy</button>
+      <button class="icon-btn" id="moreBtn" title="More" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    </div>
+  </header>
+
+  <aside class="rail" id="rail">
+    <div class="rail-switch" role="tablist">
+      <button role="tab" data-rail="tools" class="on">Tools</button>
+      <button role="tab" data-rail="files">Files</button>
+      <button role="tab" data-rail="workflows">Workflows</button>
+    </div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="viewbar" id="viewbar">
+      <div class="mode-switch" role="tablist" aria-label="View"><button role="tab" data-mode="table" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Table</button><button role="tab" data-mode="insights" title="A plain-language briefing: what is changing, which groups to watch, what to do"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Insights</button><button role="tab" data-mode="analyze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyze</button><button role="tab" data-mode="predict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Predict</button><button role="tab" data-mode="sql" title="Query and join every open table with SQL (DuckDB)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/></svg>SQL</button></div>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" type="search" placeholder="Search this table" aria-label="Search this table"></label>
+      <div class="chips" id="filterChips"></div>
+      <div class="selection-info" id="selectionInfo"></div>
+      <button class="btn small" id="refreshBtn" hidden>Refresh</button>
+      <button class="btn small" id="connectBtn" title="Check how this table lines up with another one">Connect</button>
+      <button class="btn small accent" id="cleanupBtn" title="One click: spaces, broken characters, names (capitals and order), IDs, emails, phones and exact duplicate rows. Undo with Ctrl+Z; your original file is never changed."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 7-7"/><path d="m12 7 5 5-6 6-5-5z"/><path d="M19 2v3M17.5 3.5h3"/></svg>Clean everything</button>
+    </div>
+    <div class="grid-wrap" id="gridWrap">
+      <div class="grid" id="grid" tabindex="0" aria-label="Table"></div>
+      <div class="empty" id="empty"></div>
+    </div>
+    <section class="analyze" id="insights" hidden></section>
+    <section class="analyze" id="analyze" hidden></section>
+    <section class="analyze" id="predict" hidden></section>
+    <section class="analyze" id="sql" hidden></section>
+    <footer class="statusbar" id="statusbar">
+      <span id="statusText">Ready</span>
+      <span class="spacer"></span>
+      <button class="link" data-drawer="history">History</button>
+      <button class="link" data-drawer="quality" id="qualityLink">Quality report</button>
+    </footer>
+    <section class="drawer" id="drawer" hidden></section>
+  </main>
+
+  <aside class="inspector" id="inspector"></aside>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop CSV or Excel files to open them</div></div>
+<input type="file" id="fileInput" accept=".csv,.xlsx,.xlsm,.xls" multiple hidden>
+<input type="file" id="recipeInput" accept=".json" hidden>
+<script src="/static/app.js"></script>
+<script src="/static/analyze.js"></script>
+<script src="/static/predict.js"></script>
+<script src="/static/report.js"></script>
+<script src="/static/sql.js"></script>
+<script src="/static/home.js"></script>
+<script src="/static/insights.js"></script>
+</body>
+</html>
