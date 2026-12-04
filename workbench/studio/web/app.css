@@ -612,3 +612,16 @@ table.explain td { padding: 5px 10px; border-top: 1px solid var(--line, rgba(127
 
 .file-row .sheet-what { display: block; color: var(--ink-2); font-size: 12px; margin-top: 2px; }
 .sheet-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--action-soft, rgba(6,182,212,.12)); font-size: 13px; }
+
+/* Public demo: a slim banner above the app saying it runs only on made-up sample data. */
+html.demo body { display: flex; flex-direction: column; }
+html.demo .app { height: auto; flex: 1 1 auto; min-height: 0; }
+.demo-banner { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 16px; font-size: 13px; color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 82%, transparent); border-bottom: 1px solid var(--line); }
+.demo-banner .demo-text { flex: 1 1 auto; min-width: 0; }
+.demo-banner a, .demo-banner .link { color: var(--action); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.demo-pill { flex: 0 0 auto; padding: 2px 9px; border-radius: 999px; background: var(--grad); color: #fff; font-weight: 700; font-size: 11.5px; letter-spacing: .02em; }
+.sample-ic.small { font-size: 18px; width: 22px; text-align: center; flex: 0 0 auto; }
+html.demo .engine-gone .btn { margin-left: 8px; }
+@media (max-width: 900px) { .demo-banner { flex-wrap: wrap; gap: 6px 10px; } .demo-banner .demo-text { flex-basis: 100%; order: 3; } }
+a.btn { text-decoration: none; }

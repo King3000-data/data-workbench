@@ -12,6 +12,7 @@ are numbers, so ``AVG(GPA)`` just works; everything else stays text, so IDs keep
 ``num(x)`` turns text like ``$1,200`` or ``85%`` into a number, and ``term_sort(x)`` puts terms such as
 ``Fall 2024``, ``SP25`` or ``202510`` in time order (``ORDER BY term_sort(Term)``), like Analyze does.
 """
+import os
 import re
 import threading
 import time
@@ -165,7 +166,10 @@ class Query:
 
     def __init__(self, tables, this=None, typed=True):
         import duckdb
-        self.con = duckdb.connect(':memory:', config={'threads': 4})
+        config = {'threads': int(os.environ.get('DW_SQL_THREADS') or 4)}
+        if os.environ.get('DW_SQL_MEMORY_LIMIT'):  # the public demo caps each query's memory
+            config['memory_limit'] = os.environ['DW_SQL_MEMORY_LIMIT']
+        self.con = duckdb.connect(':memory:', config=config)
         self.tables, self.numeric = [], {}
         simple = names([label for label, _ in tables])
         for label, frame in tables:

@@ -34,7 +34,7 @@ from ..core.cell_formats import display_value
 from ..core import cleanup, sources, links, analyze, predict, report, sql, sample, briefing, nextvalue, rollup, smartclean, industries
 from ..core.workspace import transfer
 
-VERSION = '7.33'
+VERSION = '7.34'
 PREDICTION_COLUMNS = ['Predicted chance (%)', 'Prediction level', 'Prediction reasons']
 ROOT = Path(__file__).resolve().parents[2]
 WEB = Path(__file__).resolve().parent / 'web'
@@ -51,6 +51,14 @@ ROW_LOCAL = {'trim', 'repair', 'proper', 'lower', 'upper', 'punctuation', 'repla
              'extract_names', 'split', 'normalize_id', 'phone', 'clean_email', 'route_values', 'lookup_records', 'join',
              'update', 'compare_columns', 'required', 'email', 'pattern', 'allowed', 'numeric', 'date', 'format'}
 REVIEW = 'workbench_review_columns'
+# Public demo (python -m workbench.demo): requests that reach the computer's files, settings or other programs are
+# switched off, so visitors can only use the built-in made-up sample data.
+DEMO_BLOCKED = {'upload', 'open', 'files', 'combine_folder', 'new_table', 'project_save', 'project_open', 'save',
+                'save_workbook', 'reveal', 'plugins_reload', 'open_folder', 'shutdown', 'busy', 'report_pdf'}
+DEMO_MESSAGE = 'This is turned off in the public demo, which only uses the made-up sample data. Download Data Workbench to use your own files.'
+DEMO_BODY_LIMIT = 2 * 1024 * 1024
+DEMO_UI_SETTINGS = ('favorites', 'live_preview', 'theme', 'motion')  # the only settings a demo visitor can change (for their window only)
+DEMO_MAX_ROWS = 200000
 
 
 def sheet_guide(path, sheets):
@@ -87,6 +95,7 @@ class Studio:
         self.links = []
         self.next_models = {}  # doc id -> (model, report) for next-term numbers
         self.models = {}  # doc id -> (model, report); rebuilt on request, never saved (no data in projects)
+        self.downloads = {}  # public demo: report id -> (file name, bytes)
         plugins.ensure_folder()
         plugins.load()
 
@@ -794,6 +803,25 @@ class Studio:
         finally:
             Path(tmp).unlink(missing_ok=True)
 
+    def download_path(self, wanted, suffix):
+        """Public demo: where a report is made before it's downloaded. Only the name the window asked for is kept."""
+        stem = re.sub(r'[\\/*?:"<>|\x00-\x1f]', '_', Path(str(wanted or 'Report').replace('\\', '/')).name)
+        stem = re.sub(r'\.(xlsx|pdf|csv)$', '', stem, flags=re.I).strip(' .')[:80] or 'Report'
+        folder = self.upload_dir / 'reports' / uuid.uuid4().hex
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / (stem + suffix)
+
+    def offer_download(self, path):
+        """Keep a finished report in memory for /api/download?file=... (the newest few only) and remove the file."""
+        path = Path(path)
+        key = uuid.uuid4().hex
+        self.downloads[key] = (path.name, path.read_bytes())
+        while len(self.downloads) > 6:
+            self.downloads.pop(next(iter(self.downloads)))
+        import shutil
+        shutil.rmtree(path.parent, ignore_errors=True)
+        return {'path': path.name, 'download': '/api/download?file=' + key}
+
     def export_workbook(self, ids, path):
         tables = [(re.sub(r'[\\/*?:\[\]]', '_', self.doc(i).label)[:31], self.doc(i).session.df) for i in ids]
         protected = {m['path'] for m in self.meta.values() if m.get('path')}
@@ -842,7 +870,9 @@ def whats_new():
     return {'version': version, 'items': items[:6]}
 
 
-def make_handler(studio, token):
+def make_handler(studio, token, demo=False):
+    """The request handler for one studio. demo=True is the public demo: any host may connect (the token still
+    guards every request), and nothing can read or write the server's files, settings or other programs."""
     class Handler(BaseHTTPRequestHandler):
         server_version = 'DataWorkbench/' + VERSION
 
@@ -878,6 +908,8 @@ def make_handler(studio, token):
             self.wfile.write(data)
 
         def local_host(self):
+            if demo:
+                return True
             host = (self.headers.get('Host') or '').split(':')[0]
             return host in ('127.0.0.1', 'localhost')
 
@@ -887,7 +919,7 @@ def make_handler(studio, token):
 
         def body(self):
             length = int(self.headers.get('Content-Length') or 0)
-            if length > 512 * 1024 * 1024:
+            if length > (DEMO_BODY_LIMIT if demo else 512 * 1024 * 1024):
                 raise ApiError('That upload is too large.')
             return self.rfile.read(length) if length else b''
 
@@ -899,6 +931,8 @@ def make_handler(studio, token):
                 return self.send_error(403)
             if url.path in ('/', '/index.html'):
                 html = (WEB / 'index.html').read_text(encoding='utf-8').replace('__TOKEN__', token).replace('__VERSION__', VERSION)
+                if demo:
+                    html = html.replace('<html lang="en">', '<html lang="en" class="demo">', 1)
                 def stamp(m):  # the file's own change time: an updated file is never taken from the window's cache
                     try:
                         return f'{m[1]}?v={VERSION}-{int((WEB / m[1][len("/static/"):]).stat().st_mtime)}"'
@@ -920,6 +954,10 @@ def make_handler(studio, token):
                     return self.send_error(403)
                 try:
                     with studio.lock:
+                        if query.get('file'):  # a report made in the public demo
+                            name, data = studio.downloads[query['file'][0]]
+                            ctype = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+                            return self.send_bytes(data, ctype, name)
                         if query.get('recipe'):
                             name = query['recipe'][0]
                             recipe = next(r for r in studio.recipes.read()['recipes'] if r['name'] == name)
@@ -944,6 +982,8 @@ def make_handler(studio, token):
                 return self.send_json({'error': 'Not authorized. Reload the page from the Data Workbench window.'}, 403)
             name = url.path[len('/api/'):] if url.path.startswith('/api/') else ''
             try:
+                if demo and name in DEMO_BLOCKED:
+                    raise ApiError(DEMO_MESSAGE, 403)
                 if name == 'upload':
                     raw = self.body()
                     filename = Path(query.get('name', ['upload.csv'])[0]).name
@@ -990,7 +1030,7 @@ def make_handler(studio, token):
                 studio.warming = True
                 threading.Thread(target=warm_up, daemon=True).start()
             store = studio.recipes.read()
-            return {
+            boot = {
                 'version': VERSION, 'settings': rules.current(), 'defaults': rules.DEFAULTS,
                 'countries': sorted(([k, v[0], v[1], v[2]] for k, v in rules.COUNTRIES.items()), key=lambda c: c[1]),
                 'catalog': registry.catalog(plugins.tools()), 'keywords': registry.KEYWORDS,
@@ -1000,7 +1040,12 @@ def make_handler(studio, token):
                 'functions': [{'name': n, 'syntax': s, 'description': d} for n, (s, d) in sorted(FUNCTION_HELP.items())],
                 'home': str(Path.home()),
                 'engines': engines(), 'whats_new': whats_new(), 'sample_folder': str(rules.APP_DIR / 'Sample data'),
+                'demo': demo,
             }
+            if demo:  # built-in tools only, and no paths from the server
+                boot.update({'settings': studio.settings, 'catalog': registry.catalog(), 'plugin_errors': {}, 'plugin_folder': '', 'settings_file': '',
+                             'home': '', 'sample_folder': ''})
+            return boot
 
         def api_docs(self, req):
             return {'docs': [studio.describe(d) for d in studio.workspace.documents]}
@@ -1418,6 +1463,8 @@ def make_handler(studio, token):
             doc = studio.doc(req['doc'])
             info = self._report_info(doc)
             name = re.sub(r'[\\/*?:"<>|]', '_', doc.label) + ' report'
+            if demo:  # reports come back as downloads; the PDF is made by the visitor's own browser (Print)
+                return {**info, 'folder': '', 'name': name, 'has_model': doc.id in studio.models, 'browser': False, 'demo': True}
             return {**info, 'name': name, 'has_model': doc.id in studio.models, 'browser': bool(report.find_browser())}
 
         def api_report_excel(self, req):
@@ -1438,6 +1485,10 @@ def make_handler(studio, token):
             if not charts and not pred and data is None:
                 raise ApiError('Choose at least one thing to put in the report.')
             try:
+                if demo:
+                    dest = studio.download_path(req.get('path'), '.xlsx')
+                    report.excel(str(dest), self._report_info(doc), charts, pred, data)
+                    return studio.offer_download(dest)
                 return {'path': report.excel(req['path'], self._report_info(doc), charts, pred, data)}
             except report.ReportError as exc:
                 raise ApiError(str(exc))
@@ -1514,6 +1565,10 @@ def make_handler(studio, token):
 
         def api_briefing_export(self, req):
             doc = studio.doc(req['doc'])
+            if demo:
+                dest = studio.download_path(req.get('path') or doc.label + ' briefing', '.xlsx')
+                briefing.to_workbook(studio.briefing(doc, {}), dest, data_only(doc.session.df))
+                return studio.offer_download(dest)
             dest = Path(req['path']).expanduser()
             if dest.suffix.lower() != '.xlsx':
                 dest = dest.with_suffix('.xlsx')
@@ -1585,6 +1640,8 @@ def make_handler(studio, token):
                 this = next((d.label for d in studio.workspace.documents if d.id == req.get('doc')), None)
             with q:
                 frame = q.frame(req.get('sql', ''))
+            if demo and len(frame) > DEMO_MAX_ROWS:
+                raise ApiError(f'The public demo keeps tables under {DEMO_MAX_ROWS:,} rows; add a LIMIT or a WHERE.')
             spec = {'kind': 'sql', 'sql': sql.check(req.get('sql', '')), 'this': this, 'typed': bool(req.get('typed', True))}
             with studio.lock:
                 doc = studio.add(studio.tidy(frame), req.get('label') or 'Query result', source=spec)
@@ -1746,6 +1803,12 @@ def make_handler(studio, token):
 
         # settings & plugins ---------------------------------------------
         def api_settings(self, req):
+            if demo:  # the data rules are shared by every visitor and never change; window preferences apply to this visitor only
+                mine = deepcopy(studio.settings)
+                wanted = (req.get('settings') or {}).get('studio') or {}
+                mine['studio'].update({k: wanted[k] for k in DEMO_UI_SETTINGS if k in wanted})
+                studio.settings = mine
+                return {'settings': mine, 'catalog': registry.catalog()}
             studio.settings = rules.save(req['settings'])
             return {'settings': studio.settings, 'catalog': registry.catalog(plugins.tools())}
 

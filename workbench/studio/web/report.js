@@ -74,9 +74,10 @@ async function openReport() {
       </div>
       <div class="field"><span class="label">Make</span>
         <label class="check"><input type="checkbox" id="rpXlsx" checked> Excel workbook with real Excel charts you can restyle</label>
-        <label class="check"><input type="checkbox" id="rpPdf" ${d.browser ? 'checked' : 'disabled'}> PDF${d.browser ? '' : ' (needs Edge or Chrome; use Print below)'}</label>
+        <label class="check"><input type="checkbox" id="rpPdf" ${d.browser ? 'checked' : 'disabled'}> PDF${d.browser ? '' : d.demo ? ' (use Print below to save a PDF)' : ' (needs Edge or Chrome; use Print below)'}</label>
       </div>
-      <div class="field"><label for="rpPath">Save to (no extension; .xlsx and .pdf are added)</label><input type="text" id="rpPath" value="${esc(d.folder + sep + d.name)}"></div>
+      ${d.demo ? `<div class="field"><label for="rpPath">File name</label><input type="text" id="rpPath" value="${esc(d.name)}"><div class="help">The report downloads to your computer. For a PDF, use Print below.</div></div>`
+        : `<div class="field"><label for="rpPath">Save to (no extension; .xlsx and .pdf are added)</label><input type="text" id="rpPath" value="${esc(d.folder + sep + d.name)}"></div>`}
       <div class="field"><span class="label">Or</span><button class="btn small" id="rpPrint">Print or save as PDF yourself…</button></div>
     </div>
     <footer><button class="btn" data-close>Cancel</button><button class="btn primary" id="rpGo">Export</button></footer>`, m => {
@@ -97,22 +98,24 @@ async function openReport() {
         if ($('#rpXlsx', m).checked) {
           if (what.charts.length || what.prediction || what.data) {
             const r = await attempt(() => api('report_excel', { doc: S.active, path: base + '.xlsx', ...what }));
-            if (r) saved.push(r.path);
+            if (r) saved.push(r);
           }
           if (what.briefing) {
             const r = await attempt(() => api('briefing_export', { doc: S.active, path: base + ' briefing.xlsx' }));
-            if (r) saved.push(r.path);
+            if (r) saved.push(r);
           }
         }
         if ($('#rpPdf', m).checked && (what.charts.length || what.prediction || what.briefing)) {
           const html = await reportHtml(what, d, false);
           const r = html && await attempt(() => api('report_pdf', { html, path: base + '.pdf' }));
-          if (r) saved.push(r.path);
+          if (r) saved.push(r);
         }
       } finally { btn.disabled = false; btn.textContent = 'Export'; }
       if (saved.length) {
         closeModal();
-        toast(`Saved ${saved.map(p => p.split(/[\\/]/).pop()).join(' and ')}`, '', { label: 'Show in folder', run: () => api('reveal', { path: saved[0] }) });
+        const names = saved.map(r => r.path.split(/[\\/]/).pop()).join(' and ');
+        if (d.demo) { saved.forEach((r, i) => setTimeout(() => download(r.download), i * 400)); toast(`Downloading ${names}`); }
+        else toast(`Saved ${names}`, '', { label: 'Show in folder', run: () => api('reveal', { path: saved[0].path }) });
       }
     };
   });

@@ -111,7 +111,8 @@ class BriefingTests(unittest.TestCase):
         self.assertEqual(r['setup']['groups'], ['Major'])
         path = Path(TMP) / 'briefing.xlsx'
         briefing.to_workbook(self.result, path)
-        sheets = pd.ExcelFile(path).sheet_names
+        with pd.ExcelFile(path) as book:
+            sheets = book.sheet_names
         self.assertEqual(sheets, ['Briefing', 'Groups to watch', 'Trends', 'Setup'])
         pops = pd.read_excel(path, sheet_name='Groups to watch')
         self.assertIn('With hold', pops['Group'].tolist())

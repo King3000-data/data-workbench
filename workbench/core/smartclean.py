@@ -404,7 +404,7 @@ def fix_values(kind, values, params):
         known = _bulk_dates(pd.unique(v), bool(params.get('dayfirst')))
         def conv(x):
             if x and SERIAL.match(x) and 1000 <= float(x) <= 60000 and not 1900 <= float(x) <= 2100:  # an Excel day number (1902 to 2064); 1985 is a year
-                d = pd.Timestamp('1899-12-30') + pd.Timedelta(days=int(float(x)))
+                d = pd.Timestamp('1899-12-30') + pd.Timedelta(int(float(x)), unit='D')  # unit given: newer NumPy warns on day= counts
             elif not x or not date_style(x):
                 return x
             elif x in known:

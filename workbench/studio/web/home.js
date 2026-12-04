@@ -50,19 +50,27 @@ async function loadSample() {
     <div class="sample-grid">${list.industries.map(i => `<button class="sample-card" data-sample="${i.id}"><span class="sample-ic">${SAMPLE_ICONS[i.id] || '📄'}</span>
       <b>${esc(i.title)}</b><small>${esc(i.text)}</small></button>`).join('')}</div>
     <footer><button class="btn" data-close>Cancel</button></footer>`, m => {
-    $$('[data-sample]', m).forEach(b => b.onclick = async () => {
-      b.disabled = true; b.querySelector('b').innerHTML = '<span class="spin"></span> Loading…';
-      const r = await attempt(() => api('sample', { kind: b.dataset.sample }));
-      closeModal();
-      if (!r) return;
-      await refreshDocs();
-      await activate(r.opened[0]);
-      toast(b.dataset.sample === 'school'
-        ? `Loaded made-up data: ${fmt(r.rows)} enrollment rows from ${r.files} term files, plus Advisors. Try Clean everything, then Insights.`
-        : `Loaded ${r.title}: ${fmt(r.rows)} rows${r.files > 1 ? ', plus a lookup file to fill gaps from' : ''}. Press Clean everything, then open Insights.`, '',
-        { label: 'Show files', run: () => api('reveal', { path: r.folder }) });
-    });
+    $$('[data-sample]', m).forEach(b => b.onclick = () => openSample(b.dataset.sample, b, true));
   }, true);
+}
+
+/* Open one sample dataset (from the picker, or the demo's Files panel). */
+async function openSample(kind, button, inModal) {
+  if (button) {
+    button.disabled = true;
+    const label = button.querySelector('b') || button.querySelector('span:last-child');
+    if (label) label.innerHTML = '<span class="spin"></span> Loading…';
+  }
+  const r = await attempt(() => api('sample', { kind }));
+  if (inModal) closeModal();
+  if (!r) { if (S.rail === 'files') renderRail(); return; }
+  await refreshDocs();
+  await activate(r.opened[0]);
+  if (S.rail === 'files') renderRail();
+  const text = kind === 'school'
+    ? `Loaded made-up data: ${fmt(r.rows)} enrollment rows from ${r.files} term files, plus Advisors. Try Clean everything, then Insights.`
+    : `Loaded ${r.title}: ${fmt(r.rows)} rows${r.files > 1 ? ', plus a lookup file to fill gaps from' : ''}. Press Clean everything, then open Insights.`;
+  toast(text, '', isDemo() ? { label: 'Clean everything', run: () => cleanEverything(false) } : { label: 'Show files', run: () => api('reveal', { path: r.folder }) });
 }
 
 function homeTile(t) {
@@ -84,6 +92,7 @@ async function runTile(id) {
     return t.run();
   }
   S.pending = t.run;
+  if (isDemo()) return loadSample();
   setRail('files');
   toast(t.needs === 2 && S.docs.length === 1 ? 'Open the second table from the Files panel; then they can be connected.'
     : `Pick a file in the Files panel and it opens straight into ${t.title}. No file handy? Try the sample data.`, '',
@@ -91,6 +100,7 @@ async function runTile(id) {
 }
 
 function renderHome() {
+  if (isDemo()) return renderDemoHome();
   const boot = S.boot, eng = boot.engines || {}, news = boot.whats_new || { items: [] };
   const recent = (boot.settings.studio.recent || []).slice(0, 6);
   const name = p => p.split(/[\\/]/).pop();
@@ -145,5 +155,60 @@ function renderHome() {
   $('#homeProject').onclick = openProjectDialog;
   $$('[data-tile]', el).forEach(b => b.onclick = () => runTile(b.dataset.tile));
   $$('[data-open]', el).forEach(b => b.onclick = () => openPath(b.dataset.open));
+  $$('[data-doc]', el).forEach(b => b.onclick = () => activate(b.dataset.doc));
+}
+
+/* The public demo's home: the same command center, starting from the made-up sample data. */
+function renderDemoHome() {
+  const boot = S.boot;
+  const el = $('#empty');
+  el.classList.add('home');
+  const tiles = HOME_TILES.filter(t => t.id !== 'combine');
+  const tile = t => homeTile(t).replace('Open a file first', 'Load a sample first').replace('Open a second table', 'Load a second table');
+  el.innerHTML = `<div class="home-wrap">
+    <section class="home-hero">
+      <div>
+        <div class="home-kicker">Data Workbench ${esc(boot.version)} <span class="eng ok" title="Only made-up sample data; uploads are off"><i></i>Live demo</span></div>
+        <h1>Turn messy spreadsheets into insights: clean, connect, analyze and predict.</h1>
+        <p>This is the real app, running on made-up sample data from eight industries. Pick a dataset, press <b>Clean everything</b>, then open <b>Insights</b> and <b>Predict</b>. Every change is previewed first and can be undone.</p>
+        <div class="actions">
+          <button class="btn accent" id="homeSample">${homeIcon('spark')} Try sample data</button>
+          <a class="btn" href="${DEMO_REPO}" target="_blank" rel="noopener">Source code</a>
+        </div>
+        <div class="home-more">Uploads are turned off in this demo. The desktop app runs on your own computer and nothing is uploaded.</div>
+      </div>
+      <div class="home-preview" aria-hidden="true">
+        <div class="hp-card"><b>Clean up</b><span class="was">smith, JANE</span><span class="now">Jane Smith</span><span class="was">l12345678</span><span class="now">L12345678</span></div>
+        <div class="hp-card hp-chart"><b>Trends over time</b><svg viewBox="0 0 160 120" preserveAspectRatio="none">${[40, 48, 58, 72, 80].map((h, i) => `<rect x="${8 + i * 30}" y="${116 - h}" width="20" height="${h}" rx="3"/>`).join('')}<path class="fc" d="M18 66 L48 58 L78 48 L108 34 L138 26"/></svg><span class="muted">Forecasts what comes next</span></div>
+        <div class="hp-card"><b>Predict</b><span class="meter"><i style="width:78%"></i></span><span class="muted">Who is at risk, why, and how far to trust it</span></div>
+      </div>
+    </section>
+
+    <section class="home-grid">${tiles.map(tile).join('')}</section>
+
+    <section class="home-cols">
+      <div class="home-card">
+        <h3>${S.docs.length ? 'Open now' : 'Start here'}</h3>
+        ${S.docs.length ? S.docs.map(d => `<button class="file-row" data-doc="${d.id}">${fileIcon()}<span>${esc(d.label)}<span class="meta">${fmt(d.rows)} rows · ${d.columns.length} columns</span></span></button>`).join('')
+          : '<p class="muted">Nothing is open yet. <button class="link inline" id="homeSample2">Load a sample dataset</button>: a hospital, an online store, loans, HR, SaaS and more.</p>'}
+      </div>
+      <div class="home-card">
+        <h3>What to try</h3>
+        <ul class="news">
+          <li><b>Clean everything</b> works out what each column holds from its values and fixes it in one undoable step.</li>
+          <li><b>Insights</b> writes a plain-English briefing: what changed, which groups stand out, what to do first.</li>
+          <li><b>Predict</b> fits a logistic regression written from scratch in NumPy, with cross-validation and fairness checks.</li>
+          <li><b>SQL</b> queries and joins every open table with DuckDB.</li>
+        </ul>
+      </div>
+      <div class="home-card">
+        <h3>About this demo</h3>
+        <p class="muted small">${homeIcon('lock')} Only made-up sample data. Your workspace belongs to this browser, lives in memory, and is cleared after a while without use. Press <kbd>Ctrl</kbd> <kbd>K</kbd> anytime to find any tool or action.</p>
+      </div>
+    </section>
+  </div>`;
+  $('#homeSample').onclick = loadSample;
+  if ($('#homeSample2')) $('#homeSample2').onclick = loadSample;
+  $$('[data-tile]', el).forEach(b => b.onclick = () => runTile(b.dataset.tile));
   $$('[data-doc]', el).forEach(b => b.onclick = () => activate(b.dataset.doc));
 }

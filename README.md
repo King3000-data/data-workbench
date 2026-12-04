@@ -51,6 +51,12 @@ Browser UI (vanilla JS, no framework)  ──HTTP + per-session token──►  
 - **Privacy by design:** the server binds to 127.0.0.1, every request needs a per-session token, formulas that reach the network (`WEBSERVICE`, `RTD` and similar) are blocked, and nothing is uploaded.
 - **Tested:** 540+ unit and integration tests, including a test that runs every registered tool through the HTTP API against its own schema.
 
+## Try it in your browser
+
+**[Live demo](https://data-workbench-demo.onrender.com)**: the full app, running only on the built-in made-up sample data. Uploads are switched off, every visitor gets a private workspace that is cleared after 30 minutes without use, and nothing is kept. The free host sleeps when nobody is using it, so the first visit can take about a minute to wake up.
+
+To run the same demo yourself: `python -m workbench.demo` (listens on `$PORT`, default 8000). [`render.yaml`](render.yaml) deploys it to Render's free plan.
+
 ## Run it
 
 Windows: install Python 3.11+, then double-click **Start Data Workbench.bat**. The first start installs the packages, and later starts open straight away.
@@ -75,6 +81,7 @@ python -m unittest discover -s tests
 ```
 workbench/core/      data logic: cleaning, matching, insights, analysis, prediction, SQL, reports
 workbench/studio/    local HTTP server and the browser UI (web/)
+workbench/demo.py    public web demo: one private studio per visitor, sample data only
 start.py             launcher: one-time setup, then opens the app
 tests/               unittest suite (synthetic data only)
 GUIDE.md             full user guide

@@ -208,6 +208,11 @@ function bindInsights(host) {
   $('#insRefresh').onclick = () => renderBriefing(true);
   if ($('#insClear')) $('#insClear').onclick = async () => { await api('view', { doc: S.active, filters: {}, query: '' }); await reloadMeta(); renderBriefing(true); };
   $('#insExport').onclick = async () => {
+    if (isDemo()) {
+      const x = await attempt(() => api('briefing_export', { doc: S.active, path: S.meta.label + ' briefing.xlsx' }));
+      if (x) { download(x.download); toast('Downloading ' + x.path); }
+      return;
+    }
     const dir = (S.meta.path || '').replace(/[^\\/]*$/, '') || ((S.files && S.files.folder) ? S.files.folder.replace(/[\\/]?$/, '/') : '');
     const p = prompt('Save the briefing as (.xlsx):', dir + S.meta.label.replace(/[\\/:*?"<>|]/g, '_') + ' briefing.xlsx');
     if (!p) return;
