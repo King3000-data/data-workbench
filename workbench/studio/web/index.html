@@ -72,6 +72,13 @@
   <aside class="inspector" id="inspector"></aside>
 </div>
 
+<nav class="phone-nav" id="phoneNav" aria-label="Panels">
+  <button data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-sheet="files" aria-label="Data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>Data</button>
+  <button data-sheet="tools" aria-label="Tools"><svg viewBox="0 0 24 24"><path d="m4 20 7-7"/><path d="m12 7 5 5-6 6-5-5z"/><path d="M19 2v3M17.5 3.5h3"/></svg>Tools</button>
+  <button data-sheet="inspector" aria-label="Details"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M14 4v16"/></svg>Details</button>
+</nav>
+<button class="btn small sheet-close" id="sheetClose" aria-label="Close panel">Done</button>
 <div class="overlay" id="overlay" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="dropzone" id="dropzone" hidden><div>Drop CSV or Excel files to open them</div></div>

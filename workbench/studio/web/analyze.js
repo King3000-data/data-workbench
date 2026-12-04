@@ -147,6 +147,8 @@ function drawHistogram(host, dist, opts = {}) {
 async function setMode(mode) {
   S.mode = mode;
   $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  const on = document.querySelector('[data-mode].on');
+  if (on && typeof phone === 'function' && phone()) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   $('#gridWrap').hidden = mode !== 'table';
   $('#analyze').hidden = mode !== 'analyze';
   $('#predict').hidden = mode !== 'predict';
