@@ -130,6 +130,7 @@ async function buildModel(scroll = true) {
   const spec = { target: o.target, outcome: o.outcome, use: o.features.filter(f => f.use).map(f => f.name), fairness: o.fairness, flag_top: o.flag_top,
     history: o.history || null, timing: o.history ? (o.timing || 'end') : 'end', link: o.link !== false };
   const r = await attempt(() => api('predict_build', { doc: S.active, spec }));
+  if (r && typeof guideDone === 'function') guideDone('predict');
   btn.disabled = false; btn.textContent = 'Rebuild';
   if (!r) return;
   P.report = r.report; P.dirty = false;

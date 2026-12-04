@@ -40,7 +40,7 @@ async function renderSql(reload) {
           <label class="toggle sql-typed" title="Columns holding only plain numbers (GPA 3.5, Credits 12) become numbers, so AVG and > work. IDs, phones and codes always stay text so leading zeros are kept."><input type="checkbox" id="sqTyped" ${Q.typed ? 'checked' : ''}><span>Numbers as numbers</span></label>
         </div>
         <textarea id="sqText" class="sql-editor" spellcheck="false" aria-label="SQL query">${esc(Q.sql[key])}</textarea>
-        <div class="sql-hint muted">Read-only: your tables are never changed. <b>this</b> is the current table; blanks are NULL; <b>num(col)</b> reads text like $1,200 or 85% as a number; <b>ORDER BY term_sort(Term)</b> puts terms in time order. Runs on this computer with DuckDB ${esc(info.version || '')}.</div>
+        <div class="sql-hint muted">Read-only: your tables are never changed. <b>this</b> is the current table; blanks are NULL; <b>num(col)</b> reads text like $1,200 or 85% as a number; <b>ORDER BY term_sort(Term)</b> puts terms in time order. ${isDemo() ? 'Runs' : 'Runs on this computer'} with DuckDB ${esc(info.version || '')}.</div>
         <div id="sqResult"></div>
       </div>
       <aside class="sql-side chart-card">
