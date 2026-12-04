@@ -14,6 +14,7 @@ const HOME_ICONS = {
   insights: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   er: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  explain: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v4M11 14.5v.01"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 const homeIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${HOME_ICONS[k]}</svg>`;
@@ -86,7 +87,7 @@ function homeTile(t) {
 }
 
 async function runTile(id) {
-  const t = HOME_TILES.find(x => x.id === id);
+  const t = HOME_TILES.find(x => x.id === id) || (id === 'explain' && { id, needs: 1, title: 'Explain a table', run: () => explainTable() });
   if (t.needs <= S.docs.length) {
     if (t.needs) await activate(S.active || S.docs[0].id);
     return t.run();
@@ -164,6 +165,7 @@ function renderDemoHome() {
   const el = $('#empty');
   el.classList.add('home');
   const tiles = HOME_TILES.filter(t => t.id !== 'combine');
+  tiles.splice(1, 0, { id: 'explain', title: 'Explain a table', text: 'What every column holds, in plain words, and the values that look out of place.', needs: 1, run: () => explainTable() });
   const tile = t => homeTile(t).replace('Open a file first', 'Load a sample first').replace('Open a second table', 'Load a second table');
   el.innerHTML = `<div class="home-wrap">
     <section class="home-hero">

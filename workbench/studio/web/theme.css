@@ -195,8 +195,9 @@ svg.spark .sp-line, svg.spark .sp-proj { filter: drop-shadow(0 0 4px color-mix(i
            rgba(34, 211, 238, .16) 62%, transparent 75%, rgba(192, 132, 252, .14) 87%, transparent 100%);
 }
 :root:not([data-theme="dark"]) {
-  --flow: linear-gradient(100deg, #CFF6FF 0%, #DCE4FF 6%, #E7DEFF 12%, #F5DDFB 18%, #FFDDEE 25%, #F5DDFB 32%, #E7DEFF 38%, #DCE4FF 44%,
-          #CFF6FF 50%, #DCE4FF 56%, #E7DEFF 62%, #F5DDFB 68%, #FFDDEE 75%, #F5DDFB 82%, #E7DEFF 88%, #DCE4FF 94%, #CFF6FF 100%);
+  /* light: a quiet wash, so white panels and text stay crisp */
+  --flow: linear-gradient(100deg, #EAF8FC 0%, #EEF1FD 6%, #F2EFFD 12%, #F6EFFB 18%, #F8F0F6 25%, #F6EFFB 32%, #F2EFFD 38%, #EEF1FD 44%,
+          #EAF8FC 50%, #EEF1FD 56%, #F2EFFD 62%, #F6EFFB 68%, #F8F0F6 75%, #F6EFFB 82%, #F2EFFD 88%, #EEF1FD 94%, #EAF8FC 100%);
   --swell: linear-gradient(80deg, transparent 0%, rgba(6, 182, 212, .12) 12%, transparent 25%, rgba(168, 85, 247, .10) 37%, transparent 50%,
            rgba(6, 182, 212, .12) 62%, transparent 75%, rgba(168, 85, 247, .10) 87%, transparent 100%);
 }

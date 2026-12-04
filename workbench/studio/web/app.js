@@ -42,6 +42,36 @@ function demoEnded() {
   document.body.prepend(bar);
   $('#demoReload').onclick = () => location.reload();
 }
+/* The demo's guided path: four steps that show what the app does, ticked off as the visitor goes. */
+const GUIDE = [
+  ['clean', 'Clean everything', () => cleanEverything(false)],
+  ['insights', 'Read the Insights briefing', () => setMode('insights')],
+  ['predict', 'Predict who is at risk', () => setMode('predict')],
+  ['sql', 'Ask it in SQL', () => setMode('sql')],
+];
+function guideDone(step) {
+  if (!isDemo()) return;
+  S.guide = S.guide || new Set();
+  S.guide.add(step);
+  renderGuide();
+}
+function renderGuide() {
+  const el = $('#demoGuide');
+  if (!el) return;
+  el.hidden = !isDemo() || !S.meta || S.guideClosed;
+  if (el.hidden) return;
+  const done = S.guide || new Set();
+  const next = GUIDE.find(g => !done.has(g[0]));
+  el.innerHTML = `<span class="guide-title">${next ? 'Try it' : 'You have seen the main tour'}</span>
+    <ol>${GUIDE.map(([id, label], i) => `<li class="${done.has(id) ? 'done' : next && next[0] === id ? 'next' : ''}"><button data-guide="${id}"><span class="n">${done.has(id) ? '✓' : i + 1}</span>${esc(label)}</button></li>`).join('')}</ol>
+    ${next ? '' : '<span class="guide-more">Next: <button class="link" data-guide-more="analyze">charts and forecasts</button> · <button class="link" data-guide-more="sample">another dataset</button></span>'}
+    <button class="icon-btn guide-x" aria-label="Hide these steps" title="Hide these steps"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  $$('[data-guide]', el).forEach(b => b.onclick = () => GUIDE.find(g => g[0] === b.dataset.guide)[2]());
+  $$('[data-guide-more]', el).forEach(b => b.onclick = () => b.dataset.guideMore === 'sample' ? loadSample() : setMode('analyze'));
+  $('.guide-x', el).onclick = () => { S.guideClosed = true; renderGuide(); };
+  const cur = $('li.next', el);
+  if (cur && phone()) el.scrollLeft = Math.max(0, cur.offsetLeft - 8);
+}
 function demoBanner() {
   const bar = document.createElement('div');
   bar.className = 'demo-banner';
@@ -220,6 +250,8 @@ async function activate(id) {
   renderTabs();
   renderView();
   renderGrid(true);
+  renderGuide();
+  syncInspectorSpace();
   if (S.tool && S.meta) { S.form.columns = S.form.columns.filter(c => cols().includes(c)); renderInspector(); schedulePreview(); }
   else { S.tool = null; S.panel = S.steps.length ? 'steps' : 'insights'; renderInspector(); }
   if (S.drawer) renderDrawer();
@@ -1160,6 +1192,11 @@ async function runRecipe(name) {
 }
 
 /* ============================================================ inspector */
+/* The side panel describes the table and holds tools; the other views (Insights, Analyze, Predict, SQL) get its width. */
+function syncInspectorSpace() {
+  const wide = S.mode && S.mode !== 'table' && !(S.panel === 'tool' && S.tool) && !['cleanup', 'connect', 'steps'].includes(S.panel);
+  document.querySelector('.app').classList.toggle('no-inspector', !S.meta && !(S.panel === 'tool' && S.tool) || !!wide);
+}
 function renderInspector() {
   const el = $('#inspector');
   const key = S.panel === 'tool' && S.tool ? 'tool:' + S.tool.id : S.panel;
@@ -1171,7 +1208,7 @@ function renderInspector() {
   }
   S.lastPanel = key;
   // on Home, with nothing open, the side panel would only say "open a table": give the space to Home instead
-  document.querySelector('.app').classList.toggle('no-inspector', !S.meta && !(S.panel === 'tool' && S.tool));
+  syncInspectorSpace();
   if (S.panel === 'tool' && S.tool) return renderToolPanel(el);
   if (S.panel === 'steps') return renderStepsPanel(el);
   if (S.panel === 'cleanup') return renderCleanupPanel(el);
@@ -1964,6 +2001,7 @@ async function cleanEverything(all) {
   if (!r) return;
   await refreshDocs(); await reloadMeta(); after();
   const notes = `${r.identical_kept ? ` ${plural(r.identical_kept, 'row')} exactly repeat another row but were kept: with no ID column they may be real (two identical purchases). Use Remove duplicates if they're copies.` : ''}${(r.reviews || []).length ? ` Needs a look: ${r.reviews.join('; ')}.` : ''}`;
+  guideDone('clean');
   if (!r.cells && !r.rows_removed && !r.moved && !(r.fills || []).length) return toast((all ? 'Every open table is already clean.' : 'Nothing to clean: this table is already tidy.') + notes);
   const byCol = {};
   if (r.results.length === 1) r.results[0].fixes.forEach(f => { byCol[f.column] = (byCol[f.column] || 0) + f.count; });

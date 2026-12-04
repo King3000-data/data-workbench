@@ -2,6 +2,10 @@
 
 ## 7.34
 
+- **Demo guided path**: a slim "Try it" bar walks visitors through Clean everything, Insights, Predict and SQL, ticking each off.
+- **More room for results**: Insights, Analyze, Predict and SQL use the side panel's width unless a tool is open.
+- Predict's grade is a compact label, chart buttons sit on their own row, and the light theme's background is calmer.
+
 - **Public web demo**: `python -m workbench.demo` serves the full app in a browser on the built-in made-up sample data only. Each visitor gets a private, in-memory workspace; uploads, opening or saving files on the server, plugins and settings files are switched off, and reports download instead. `render.yaml` deploys it to Render's free plan.
 - **Downloads**: Download Excel and Download CSV now save through a plain link in every edition.
 - Excel day numbers convert without a deprecation warning on newer NumPy.

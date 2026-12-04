@@ -154,6 +154,8 @@ async function setMode(mode) {
   $('#predict').hidden = mode !== 'predict';
   $('#sql').hidden = mode !== 'sql';
   $('#insights').hidden = mode !== 'insights';
+  if (typeof syncInspectorSpace === 'function') syncInspectorSpace();
+  if (typeof guideDone === 'function' && (mode === 'insights' || mode === 'sql')) guideDone(mode);
   tip(null);
   if (mode === 'analyze') await renderAnalyze(true);
   else if (mode === 'predict') await renderPredict(true);

@@ -671,3 +671,24 @@ html.demo .engine-gone .btn { margin-left: 8px; }
   .demo-banner #demoSamples { display: none; }
 }
 a.btn { text-decoration: none; }
+
+/* Demo: the guided path under the view switcher */
+.demo-guide { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); font-size: 13px; overflow-x: auto; scrollbar-width: none; }
+.demo-guide[hidden] { display: none; }
+.demo-guide .guide-title { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.demo-guide ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.demo-guide li button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  border-radius: 999px; padding: 4px 12px 4px 5px; cursor: pointer; font: inherit; }
+.demo-guide li .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sunk); font: 700 11.5px var(--ui); }
+.demo-guide li.next button { border-color: var(--action); color: var(--ink); box-shadow: 0 0 0 3px var(--action-soft); }
+.demo-guide li.next .n { background: var(--action); color: var(--action-ink); }
+.demo-guide li.done button { color: var(--ink-3); }
+.demo-guide li.done .n { background: var(--ok); color: #fff; }
+.demo-guide .guide-more { white-space: nowrap; color: var(--ink-3); }
+.demo-guide .guide-x { margin-left: auto; flex: none; }
+@media (max-width: 900px) { .demo-guide { padding: 6px 8px; gap: 8px; } .demo-guide .guide-title { display: none; } }
+
+/* Predict: the grade is a label, not a field */
+.pd-rating .grade { justify-self: start; white-space: nowrap; font-weight: 700; }
+/* Charts: the action buttons sit on their own row so the title never squeezes into a narrow column */
+.chart-card .tools { float: none; margin: -4px -6px 10px 0; }
