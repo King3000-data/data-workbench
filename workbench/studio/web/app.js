@@ -45,7 +45,7 @@ function demoEnded() {
 function demoBanner() {
   const bar = document.createElement('div');
   bar.className = 'demo-banner';
-  bar.innerHTML = `<span class="demo-pill">Live demo</span><span class="demo-text">Runs only on made-up sample data. Uploads are off, and nothing you do is kept.</span>
+  bar.innerHTML = `<span class="demo-pill">Live demo</span><span class="demo-short">Made-up sample data only</span><span class="demo-text">Runs only on made-up sample data. Uploads are off, and nothing you do is kept.</span>
     <button class="link" id="demoSamples">Load a sample dataset</button><a href="${DEMO_REPO}" target="_blank" rel="noopener">Source code</a>`;
   document.body.prepend(bar);
   document.documentElement.classList.add('demo');
@@ -136,6 +136,42 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dark ? '#0A1A4A' : '#DCE4FF';  // the window's title bar matches
 }
 
+/* ================================================================ phones */
+/* On a narrow screen the rail (Tools, Files) and the side panel open one at a time as sheets over the page. */
+const phone = () => matchMedia('(max-width: 900px)').matches;
+function phoneSheet(name) {
+  const app = document.querySelector('.app');
+  S.sheet = name || null;
+  app.classList.toggle('sheet-rail', S.sheet === 'rail');
+  app.classList.toggle('sheet-inspector', S.sheet === 'inspector');
+  document.documentElement.classList.toggle('sheet-open', !!S.sheet);
+  const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--sheet-top', Math.max(0, Math.round(top)) + 'px');
+  const nav = $('#phoneNav').getBoundingClientRect();
+  if (nav.height) document.documentElement.style.setProperty('--sheet-bottom', Math.max(0, Math.round(innerHeight - nav.top)) + 'px');
+  $$('#phoneNav [data-sheet]').forEach(b => b.classList.toggle('on',
+    (b.dataset.sheet === 'inspector' && S.sheet === 'inspector') || (S.sheet === 'rail' && b.dataset.sheet === S.rail) || (!S.sheet && b.dataset.sheet === 'home' && !S.active)));
+  if (S.sheet === 'rail') renderRail();
+  else if (S.sheet === 'inspector') renderInspector();
+  if (!S.sheet && S.mode === 'table') setTimeout(() => paintRows(), 30);
+}
+function bindPhone() {
+  $$('#phoneNav [data-sheet]').forEach(b => b.onclick = () => {
+    const want = b.dataset.sheet;
+    if (want === 'home') { phoneSheet(null); return goHome(); }
+    if (want === 'inspector') {
+      if (!S.meta && !(S.panel === 'tool' && S.tool)) return toast(isDemo() ? 'Load a sample dataset first; then this shows what each column holds.' : 'Open a table first.', '', isDemo() ? { label: 'Try sample data', run: loadSample } : undefined);
+      return phoneSheet(S.sheet === 'inspector' ? null : 'inspector');
+    }
+    if (S.sheet === 'rail' && S.rail === want) return phoneSheet(null);
+    S.rail = want;
+    $$('.rail-switch button').forEach(x => x.classList.toggle('on', x.dataset.rail === want));
+    phoneSheet('rail');
+  });
+  $('#sheetClose').onclick = () => phoneSheet(null);
+  matchMedia('(max-width: 900px)').addEventListener('change', e => { if (!e.matches) phoneSheet(null); });
+}
+
 /* ================================================================== boot */
 async function boot() {
   S.boot = await api('bootstrap');
@@ -154,6 +190,7 @@ async function boot() {
     S.closed = new Set(saved ? JSON.parse(saved) : S.boot.catalog.groups.map(g => g.id));
   } catch { S.closed = new Set(S.boot.catalog.groups.map(g => g.id)); }
   bindChrome();
+  bindPhone();
   renderRail();
   await activate(S.active);
   setInterval(poll, 2500);
@@ -171,6 +208,7 @@ async function refreshDocs() {
 
 async function activate(id) {
   S.active = id || null;
+  if (S.sheet === 'rail') phoneSheet(null);
   S.sel = { cols: [], rows: new Set(), anchor: null, cell: null };
   clearPreview();
   if (S.active) {
@@ -1124,6 +1162,14 @@ async function runRecipe(name) {
 /* ============================================================ inspector */
 function renderInspector() {
   const el = $('#inspector');
+  const key = S.panel === 'tool' && S.tool ? 'tool:' + S.tool.id : S.panel;
+  if (phone() && key !== S.lastPanel && S.boot) {
+    const was = S.lastPanel;
+    S.lastPanel = key;
+    if (key !== 'insights' && S.sheet !== 'inspector') { setTimeout(() => phoneSheet('inspector'), 0); return; }
+    if (key === 'insights' && was && was !== 'insights' && S.sheet === 'inspector') { setTimeout(() => phoneSheet(null), 0); return; }
+  }
+  S.lastPanel = key;
   // on Home, with nothing open, the side panel would only say "open a table": give the space to Home instead
   document.querySelector('.app').classList.toggle('no-inspector', !S.meta && !(S.panel === 'tool' && S.tool));
   if (S.panel === 'tool' && S.tool) return renderToolPanel(el);
@@ -2224,6 +2270,7 @@ function bindChrome() {
     if (mod && k === 'f' && !e.shiftKey) { e.preventDefault(); $('#searchInput').focus(); return; }
     if (e.key === 'Escape') {
       if (!$('#overlay').hidden) return closeModal();
+      if (S.sheet) return phoneSheet(null);
       if ($('.menu-pop')) return closeMenus();
       if (S.tool && !typing) return closeTool();
       if (S.drawer) return openDrawer(S.drawer);
