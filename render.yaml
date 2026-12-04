@@ -1,0 +1,18 @@
+# Public demo on Render's free plan: New > Blueprint, pick this repository, Apply.
+# It runs `python -m workbench.demo` (made-up sample data only; uploads and file access are switched off).
+services:
+  - type: web
+    name: data-workbench-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt -r requirements-optional.txt
+    startCommand: python -m workbench.demo
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.3
+      - key: DW_DEMO_MAX_SESSIONS
+        value: "8"
+      - key: DW_DEMO_IDLE_MINUTES
+        value: "30"

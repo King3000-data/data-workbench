@@ -21,6 +21,37 @@ const S = {
   frozen: {}, cleanup: null,
 };
 
+/* Public demo (python -m workbench.demo): only the built-in sample data, nothing from the visitor's computer. */
+const DEMO_REPO = 'https://github.com/King3000-data/data-workbench';
+const DEMO_OFF = 'Uploads and your own files are turned off in this public demo, which runs only on made-up sample data. Download Data Workbench to use it with your own files.';
+const isDemo = () => !!(S.boot && S.boot.demo);
+/* Downloads a file the server made (a table or a report) through a plain link, so the browser saves it. */
+function download(url) {
+  const a = document.createElement('a');
+  a.href = url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(window.DW_TOKEN);
+  a.download = '';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function downloadTable(format) { if (S.meta) download(`/api/download?doc=${S.active}&format=${format}`); }
+function demoEnded() {
+  if ($('#engineGone')) return;
+  S.stopped = true;
+  const bar = document.createElement('div');
+  bar.id = 'engineGone'; bar.className = 'engine-gone';
+  bar.innerHTML = '<b>This demo session has ended.</b> Sessions close after a while without use. <button class="btn small" id="demoReload">Start a fresh one</button>';
+  document.body.prepend(bar);
+  $('#demoReload').onclick = () => location.reload();
+}
+function demoBanner() {
+  const bar = document.createElement('div');
+  bar.className = 'demo-banner';
+  bar.innerHTML = `<span class="demo-pill">Live demo</span><span class="demo-text">Runs only on made-up sample data. Uploads are off, and nothing you do is kept.</span>
+    <button class="link" id="demoSamples">Load a sample dataset</button><a href="${DEMO_REPO}" target="_blank" rel="noopener">Source code</a>`;
+  document.body.prepend(bar);
+  document.documentElement.classList.add('demo');
+  $('#demoSamples').onclick = () => loadSample();
+}
+
 /* ================================================================ server */
 async function api(name, payload = {}) {
   let res;
@@ -34,6 +65,7 @@ async function api(name, payload = {}) {
   }
   let data;
   try { data = await res.json(); } catch { data = { error: 'The studio stopped responding. Start Data Workbench again.' }; }
+  if (data.expired) demoEnded();
   if (!res.ok || data.error) throw new Error(data.error || res.statusText);
   return data;
 }
@@ -57,6 +89,7 @@ function busy(host, text = 'Loading') {
   }, 1000);
 }
 function engineGone() {
+  if (isDemo()) return demoEnded();
   if ($('#engineGone')) return;
   const bar = document.createElement('div');
   bar.id = 'engineGone'; bar.className = 'engine-gone';
@@ -107,6 +140,11 @@ function applyTheme() {
 async function boot() {
   S.boot = await api('bootstrap');
   S.docs = S.boot.docs;
+  if (isDemo()) {
+    demoBanner();
+    $('#saveBtn').textContent = 'Download';
+    $('#saveBtn').title = 'Download this table as an Excel workbook';
+  }
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   const wanted = new URLSearchParams(location.search).get('doc');
@@ -247,7 +285,7 @@ function renderView() {
   if ($('#cleanupBtn')) $('#cleanupBtn').classList.toggle('on', S.panel === 'cleanup');
   if ($('#connectBtn')) $('#connectBtn').classList.toggle('on', S.panel === 'connect');
   if ($('#refreshBtn')) { $('#refreshBtn').hidden = !(m && m.source); if (m && m.source) $('#refreshBtn').title = m.source.kind === 'folder' ? `Re-read every file in ${m.source.folder} and re-run ${plural(m.replayable, 'step')}` : m.source.kind === 'sql' ? `Re-run the SQL query on the open tables and re-run ${plural(m.replayable, 'step')}` : `Re-read ${m.source.path} and re-run ${plural(m.replayable, 'step')}`; }
-  if (!m) { $('#statusText').textContent = 'Open a file to begin.'; return; }
+  if (!m) { $('#statusText').textContent = isDemo() ? 'Load a sample dataset to begin.' : 'Open a file to begin.'; return; }
   const search = $('#searchInput');
   if (document.activeElement !== search) search.value = m.query || '';
   const chips = Object.entries(m.filters || {}).map(([c, f]) => `<span class="chip" data-col="${esc(c)}"><span><b>${esc(c)}</b> ${esc(describeFilter(f))}</span><button class="x" data-unfilter="${esc(c)}" aria-label="Remove filter">×</button></span>`);
@@ -406,6 +444,7 @@ function renderedIndices() {
 
 function renderEmpty() {
   if (typeof renderHome === 'function') return renderHome();
+  if (isDemo()) { $('#empty').innerHTML = '<div><h1>Pick a sample dataset to start</h1><div class="actions"><button class="btn primary" id="emptySample">Try sample data</button></div></div>'; $('#emptySample').onclick = loadSample; return; }
   const recent = (S.boot.settings.studio.recent || []).slice(0, 5);
   $('#empty').innerHTML = `<div>
     <div class="demo-sheet" aria-hidden="true"><span class="h">Name</span><span class="h">Phone</span><span class="h">Email</span>
@@ -883,6 +922,7 @@ function renderToolRail() {
     const acts = [['insights', 'Insights briefing', 'What changed, who to watch', () => setMode('insights'), 1], ['clean', 'Clean everything', 'One click; undo anytime', () => cleanEverything(false), 1], ['connect', 'One row per person', 'Link records by ID', () => oneRowPerPerson(), 1],
       ['combine', 'Combine a folder', 'Stack monthly or term files', () => combineFolderDialog(), 0], ['insights', 'Explain this table', 'Each column, odd values', () => explainTable(), 1], ['connect', 'Connect tables', 'Match by ID', () => openConnect(), 2],
       ['predict', 'Predict', 'Who is at risk; next value', () => setMode('predict'), 1], ['sql', 'SQL', 'Query and join', () => setMode('sql'), 1], ['report', 'Export report', 'Excel and PDF', () => openReport(), 1]];
+    if (isDemo()) acts.splice(acts.findIndex(a => a[1] === 'Combine a folder'), 1);
     S.railActions = acts;
     html += `<div class="rail-actions">${acts.map((a, i) => `<button class="rail-act a-${a[0]}" data-act="${i}" title="${esc(a[2])}"><span class="ic">${homeIcon(a[0])}</span><span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span></button>`).join('')}</div>
       <div class="rail-sub">Tools <button class="link" id="railToggleAll">${groups.every(g => S.closed.has(g.id)) ? 'Show all' : 'Collapse all'}</button></div>`;
@@ -903,7 +943,10 @@ function renderToolRail() {
   $$('[data-group]', body).forEach(b => b.onclick = () => { S.closed.has(b.dataset.group) ? S.closed.delete(b.dataset.group) : S.closed.add(b.dataset.group); keepClosed(); renderToolRail(); });
   $$('[data-act]', body).forEach(b => b.onclick = async () => {
     const a = S.railActions[+b.dataset.act];
-    if (a[4] > S.docs.length) return toast(a[4] === 2 ? 'Open two tables first (Files panel), then connect them.' : 'Open a file first, or try the sample data from Home.', 'error');
+    if (a[4] > S.docs.length) {
+      if (isDemo()) { S.pending = a[3]; return loadSample(); }
+      return toast(a[4] === 2 ? 'Open two tables first (Files panel), then connect them.' : 'Open a file first, or try the sample data from Home.', 'error');
+    }
     if (a[4] && !S.meta) await activate(S.docs[0].id);
     a[3]();
   });
@@ -924,7 +967,20 @@ function renderToolRail() {
 function fileIcon(dir) {
   return dir ? '<svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>';
 }
+async function renderDemoFilesRail() {
+  const body = $('#railBody');
+  const list = S.samples || (S.samples = await attempt(() => api('samples')));
+  if (!list) return;
+  body.innerHTML = `<p class="rail-hint">This public demo runs only on made-up sample data. Each set is messy like a real export, with patterns for Insights and Predict to find.</p>
+    <div class="section-title">Sample datasets</div>
+    ${list.industries.map(i => `<button class="file-row" data-sample="${esc(i.id)}"><span class="sample-ic small">${SAMPLE_ICONS[i.id] || '📄'}</span><span>${esc(i.title)}<span class="meta">${esc(i.text)}</span></span></button>`).join('')}
+    ${S.docs.length ? `<div class="section-title">Open now</div>${S.docs.map(d => `<button class="file-row" data-doc="${d.id}">${fileIcon()}<span>${esc(d.label)}<span class="meta">${fmt(d.rows)} rows</span></span></button>`).join('')}` : ''}
+    <p class="rail-hint">Uploads are turned off here. <a href="${DEMO_REPO}" target="_blank" rel="noopener">Download Data Workbench</a> to use your own files; it runs on your computer and nothing is uploaded.</p>`;
+  $$('[data-sample]', body).forEach(b => b.onclick = () => openSample(b.dataset.sample, b));
+  $$('[data-doc]', body).forEach(b => b.onclick = () => activate(b.dataset.doc));
+}
 async function renderFilesRail(folder) {
+  if (isDemo()) return renderDemoFilesRail();
   const body = $('#railBody');
   if (!S.files || folder) body.innerHTML = '<p class="rail-hint"><span class="spin"></span> Loading…</p>';
   const r = await attempt(() => api('files', { folder: folder || (S.files && S.files.folder) || '' }));
@@ -977,6 +1033,7 @@ function chooseSheet(sheets, done, about) {
   });
 }
 async function uploadFiles(files) {
+  if (isDemo()) return toast(DEMO_OFF, 'error', { label: 'Try sample data', run: loadSample });
   for (const file of files) {
     status('Uploading ' + file.name + '…');
     const url = `/api/upload?name=${encodeURIComponent(file.name)}&token=${encodeURIComponent(window.DW_TOKEN)}`;
@@ -999,6 +1056,7 @@ async function uploadFiles(files) {
   status('Ready');
 }
 function pasteTable() {
+  if (isDemo()) return toast(DEMO_OFF, 'error', { label: 'Try sample data', run: loadSample });
   modal(`<header><h2>Paste from Excel</h2><p>Copy cells in Excel (headings in the first row), then paste below.</p></header>
     <div class="body"><textarea id="pasteBox" rows="10" placeholder="Paste here (Ctrl+V)"></textarea>
     <div class="field"><label for="pasteName">Table name</label><input type="text" id="pasteName" value="Pasted table"></div></div>
@@ -1731,7 +1789,17 @@ function settingsDialog() {
   }, true);
 }
 
+function demoDownloadDialog() {
+  if (!S.meta) return toast('Load a sample dataset first.', 'error');
+  modal(`<header><h2>Download this table</h2><p>Your copy of the made-up sample data, with every change you made.</p></header>
+    <div class="body"><div class="field inline"><button class="btn primary" id="dlX">Excel (.xlsx)</button><button class="btn" id="dlC">CSV</button></div></div>
+    <footer><button class="btn" data-close>Close</button></footer>`, m => {
+    $('#dlX', m).onclick = () => { closeModal(); downloadTable('xlsx'); };
+    $('#dlC', m).onclick = () => { closeModal(); downloadTable('csv'); };
+  });
+}
 function saveAsDialog() {
+  if (isDemo()) return demoDownloadDialog();
   if (!S.meta) return;
   const base = S.meta.saved_to || (S.meta.path ? S.meta.path.replace(/\.[^.\\/]+$/, '') + ' (cleaned).xlsx' : '');
   modal(`<header><h2>Save a copy</h2><p>Your original file stays exactly as it was.</p></header>
@@ -1751,12 +1819,14 @@ function saveAsDialog() {
 }
 function savedToast(path) { toast('Saved to ' + path + '. Ctrl+S keeps saving this table there.', '', { label: 'Show in folder', run: () => api('reveal', { path }) }); }
 async function quickSave() {
+  if (isDemo()) return S.meta ? downloadTable('xlsx') : toast('Load a sample dataset first.', 'error');
   if (!S.meta) return;
   const r = await attempt(() => api('save', { doc: S.active }));
   if (r) { savedToast(r.path); reloadMeta(true); }
 }
 
 /* ======================================================= command palette */
+const DEMO_HIDDEN_ACTIONS = ['Open a file', 'Upload a file', 'Paste a table from Excel', 'Save a copy', 'Save as…', 'Combine a folder', 'Save project…', 'Open project…', 'Settings', 'Refresh from source'];
 function palette() {
   const actions = [
     ['Open a file', () => setRail('files'), 'Ctrl O'], ['Upload a file', () => $('#fileInput').click()], ['Paste a table from Excel', pasteTable],
@@ -1766,7 +1836,8 @@ function palette() {
     ['Table insights', () => { S.sel.cols = []; S.tool = null; S.panel = 'insights'; afterSelection(); renderInspector(); }],
     ['Focus on the table', () => toggleFocus(), 'Ctrl Shift F'], ['Settings', settingsDialog],
     ['Keep only the rows shown', keepVisible], ['Rename this table', () => S.active && renameDoc(S.active)],
-  ];
+  ].filter(([label]) => !isDemo() || !DEMO_HIDDEN_ACTIONS.includes(label));
+  if (isDemo()) actions.push(['Download as Excel', () => downloadTable('xlsx')], ['Download as CSV', () => downloadTable('csv')], ['Source code on GitHub', () => window.open(DEMO_REPO, '_blank', 'noopener')]);
   const items = [
     ...tools().map(t => ({ ic: t.icon, label: t.label, sub: t.description, hay: t.label + ' ' + t.description + ' ' + (S.boot.keywords[t.id] || ''), kind: 'Tool', run: () => chooseTool(t.id) })),
     ...(S.boot.recipes || []).map(r => ({ ic: '▶', label: 'Run workflow: ' + r.name, sub: plural(r.steps.length, 'step'), hay: r.name + ' workflow', kind: 'Workflow', run: () => runRecipe(r.name) })),
@@ -1814,9 +1885,16 @@ function toggleFocus(force) {
   setTimeout(() => paintRows(), 50);
 }
 function moreMenu(x, y) {
+  if (isDemo()) return menu(x, y, [
+    ['Download Excel', () => downloadTable('xlsx')], ['Download CSV', () => downloadTable('csv')],
+    '-',
+    ['Try another sample dataset', () => loadSample()], ['Keep only the rows shown', keepVisible], ['Rename this table', () => S.active && renameDoc(S.active)],
+    ['Open this table in a new window', () => S.active && window.open('/?doc=' + S.active, '_blank')],
+    '-',
+    ['Focus on the table', () => toggleFocus(), '', 'Ctrl Shift F'], ['Source code on GitHub', () => window.open(DEMO_REPO, '_blank', 'noopener')],
+  ]);
   menu(x, y, [
-    ['Save as…', saveAsDialog], ['Download Excel', () => S.meta && (location.href = `/api/download?doc=${S.active}&format=xlsx&token=${encodeURIComponent(window.DW_TOKEN)}`)],
-    ['Download CSV', () => S.meta && (location.href = `/api/download?doc=${S.active}&format=csv&token=${encodeURIComponent(window.DW_TOKEN)}`)],
+    ['Save as…', saveAsDialog], ['Download Excel', () => downloadTable('xlsx')], ['Download CSV', () => downloadTable('csv')],
     '-',
     ['Save project…', saveProjectDialog], ['Open project…', openProjectDialog], ['Combine a folder…', () => combineFolderDialog()],
     '-',
@@ -2117,7 +2195,7 @@ function bindChrome() {
   $('#brand').onkeydown = e => { if (e.key === 'Enter') goHome(); };
   $('#connectBtn').onclick = openConnect;
   $('#refreshBtn').onclick = () => S.active && refreshDoc(S.active);
-  window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/bye?token=' + encodeURIComponent(window.DW_TOKEN), new Blob(['{}'], { type: 'application/json' })); } catch {} });
+  window.addEventListener('pagehide', () => { if (isDemo()) return; try { navigator.sendBeacon('/api/bye?token=' + encodeURIComponent(window.DW_TOKEN), new Blob(['{}'], { type: 'application/json' })); } catch {} });
   $$('[data-drawer]').forEach(b => b.onclick = () => openDrawer(b.dataset.drawer));
   $('#searchInput').addEventListener('input', debounce(async e => { if (!S.active) return; await attempt(() => api('view', { doc: S.active, query: e.target.value })); await reloadMeta(); }, 300));
   $('#fileInput').onchange = e => { uploadFiles([...e.target.files]); e.target.value = ''; };
@@ -2140,7 +2218,7 @@ function bindChrome() {
     const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (mod && k === 'k') { e.preventDefault(); palette(); return; }
     if (mod && k === 's') { e.preventDefault(); quickSave(); return; }
-    if (mod && k === 'o') { e.preventDefault(); setRail('files'); return; }
+    if (mod && k === 'o') { e.preventDefault(); isDemo() ? loadSample() : setRail('files'); return; }
     if (mod && e.shiftKey && k === 'f') { e.preventDefault(); toggleFocus(); return; }
     if (mod && k === 'enter' && S.tool) { e.preventDefault(); applyTool(); return; }
     if (mod && k === 'f' && !e.shiftKey) { e.preventDefault(); $('#searchInput').focus(); return; }
@@ -2155,8 +2233,8 @@ function bindChrome() {
     else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
   });
   window.addEventListener('beforeunload', e => {
-    // Closing the last window stops Data Workbench, so warn about unsaved tables.
-    if (S.docs.some(d => d.dirty)) { e.preventDefault(); e.returnValue = ''; }
+    // Closing the last window stops Data Workbench, so warn about unsaved tables (the demo keeps nothing anyway).
+    if (!isDemo() && S.docs.some(d => d.dirty)) { e.preventDefault(); e.returnValue = ''; }
   });
 }
 

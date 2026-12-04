@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.34
+
+- **Public web demo**: `python -m workbench.demo` serves the full app in a browser on the built-in made-up sample data only. Each visitor gets a private, in-memory workspace; uploads, opening or saving files on the server, plugins and settings files are switched off, and reports download instead. `render.yaml` deploys it to Render's free plan.
+- **Downloads**: Download Excel and Download CSV now save through a plain link in every edition.
+- Excel day numbers convert without a deprecation warning on newer NumPy.
+
 ## 7.33
 
 **Public edition**
