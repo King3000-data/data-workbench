@@ -34,7 +34,7 @@ from ..core.cell_formats import display_value
 from ..core import cleanup, sources, links, analyze, predict, report, sql, sample, briefing, nextvalue, rollup, smartclean, industries
 from ..core.workspace import transfer
 
-VERSION = '7.34'
+VERSION = '7.35'
 PREDICTION_COLUMNS = ['Predicted chance (%)', 'Prediction level', 'Prediction reasons']
 ROOT = Path(__file__).resolve().parents[2]
 WEB = Path(__file__).resolve().parent / 'web'

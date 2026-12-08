@@ -25,7 +25,7 @@ TOOLS = {
 'Find and replace':'replace','Fill blanks':'fill','Fill down':'fill_down','Fill up':'fill_up',
 'Split column':'split','Combine columns':'combine','Extract LNumbers':'extract','Merge LNumbers':'merge',
 'Compare columns':'compare_columns','Match values':'match','Count duplicates':'duplicates','Remove duplicates':'deduplicate',
-'Inspect column patterns':'profile','Clean misplaced values':'route_values','Validate required':'required','Validate email':'email','Validate pattern':'pattern','Validate allowed values':'allowed',
+'Inspect column patterns':'profile','Fix shifted rows':'realign_rows','Clean misplaced values':'route_values','Validate required':'required','Validate email':'email','Validate pattern':'pattern','Validate allowed values':'allowed',
 'Convert to numbers':'numeric','Parse dates':'date','Calculate formula':'formula','Sort rows':'sort',
 'Append reference tables':'append','Join reference table':'join','Compare reference table':'compare','Compare tables (all changes)':'compare_all',
 'Format cells':'format','Group summary':'group','Pivot summary':'pivot','Unpivot columns':'unpivot',
@@ -97,7 +97,7 @@ def apply_step(frame,step,references=None,rows=None):
     bound=main_bindings(step)
     if any(c not in columns_of(frame) for c in bound):raise ValueError('A mapped working field is missing: '+', '.join(c for c in bound if c not in columns_of(frame)))
     if any(c not in columns_of(frame) for c in cols):raise ValueError('Missing input column: '+', '.join(c for c in cols if c not in columns_of(frame)))
-    if op not in {'append','match','merge','formula','join','compare','compare_all','identity','flag_match','update','name_order','lookup_records','combine'} and not cols:raise ValueError('Choose input columns.')
+    if op not in {'append','match','merge','formula','join','compare','compare_all','identity','flag_match','update','name_order','lookup_records','combine','realign_rows'} and not cols:raise ValueError('Choose input columns.')
     if rows is not None:
         if op in TABLE_TOOLS:raise ValueError('This table operation requires Entire table scope.')
         if not rows:raise ValueError('The chosen row scope is empty.')
@@ -165,6 +165,11 @@ def apply_step(frame,step,references=None,rows=None):
     elif op=='update':out=update_fields(out,work,refs,p)
     elif op=='profile':out=profile_result(work,cols)
     elif op=='route_values':out=route_values(work,cols,p)
+    elif op=='realign_rows':
+        from .realign import realign_rows
+        base=data_only(work);fixed,_=realign_rows(base)
+        for c in base.columns:out[c]=fixed[c]
+        diagnostic(out,'Shifted rows • Review',fixed[fixed.attrs['workbench_review_columns'][-1]].tolist())
     elif op=='extract_values':
         values,notes=extract_values(work,cols,p)
         _write(out,output,values,[*cols,*bound],replace);diagnostic(out,output+' • Extraction review',notes)

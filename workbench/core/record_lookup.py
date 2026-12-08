@@ -140,7 +140,8 @@ def _reference_index(references,params):
             if ref['values'][0] in refmap.get('id',[]):
                 valid=numbers(returned);returned=valid[0] if len(valid)==1 else ''
             # only what the matching reads later: its IDs and emails, the value, and where it came from
-            records.append((frozenset(keys['id']),frozenset(keys['email']),returned,ref['label'],position+2))
+            words=frozenset(w for tokens in keys['name'] for w in tokens)
+            records.append((frozenset(keys['id']),frozenset(keys['email']),returned,ref['label'],position+2,words,ref['values'][0] in refmap.get('id',[])))
             for role,tokens in keys.items():
                 for token in tokens:index[role][token].add(i)
     built=(records,{role:dict(tokens) for role,tokens in index.items()})
@@ -148,10 +149,35 @@ def _reference_index(references,params):
     while len(_INDEXES)>_KEEP:_INDEXES.pop(next(iter(_INDEXES)))
     return built
 
+CONFLICT_RULES=('Flag for review','Use the typed ID','Use the best name match')
+
+def _name_score(row_words,record):
+    """How many name words the row and a list record share (0 when either has no name)."""
+    return len(row_words&record[5]) if row_words and record[5] else 0
+
+def _people(matched,hits_by_record,row_words):
+    """The matched records grouped into people: records sharing an ID (or, with no ID, the same returned value)
+    are one person. Each person: its returned value, how it was found (id/email/phone/name) and its best name score."""
+    people={}
+    for i,record in matched:
+        key=('id',record[0]) if record[0] else ('value',normalize(record[2]).casefold())
+        person=people.setdefault(key,{'value':record[2],'via':set(),'score':0,'records':[]})
+        if not normalize(person['value']) and normalize(record[2]):person['value']=record[2]
+        person['via'].update(hits_by_record.get(i,()));person['score']=max(person['score'],_name_score(row_words,record));person['records'].append(record)
+    return list(people.values())
+
+def _via_words(via):
+    words={'id':'the typed '+rules.id_label(),'email':'the email','phone':'the phone','name':'the name','parts':'the name'}
+    return ' and '.join(dict.fromkeys(words[v] for v in PRIORITY if v in via))
+
 def _lookup_records(work,references,params):
     mapping=params.get('record_mapping',{});validate_mapping(mapping,work.columns,'Working table',params.get('scan_all',False))
     if not references:raise ValueError('Add at least one reference file and choose its return column.')
     records,index=_reference_index(references,params)
+    rule=params.get('conflict_rule',CONFLICT_RULES[0])
+    if rule not in CONFLICT_RULES:rule=CONFLICT_RULES[0]
+    keep_unlisted=params.get('keep_unlisted_ids',True)
+    returns_id=bool(records) and all(record[6] for record in records)
     values=[];notes=[]
     wanted=[c for cols in mapping.values() for c in cols]+(list(work.columns) if params.get('scan_all',False) else [])
     where,rows=_rows(work,wanted or list(work.columns[:1]))
@@ -160,18 +186,58 @@ def _lookup_records(work,references,params):
         if params.get('cancelled_delete',False) and any(re.search(r'cancel(?:l)?ed',text(row[c]),re.I) for c in mapping.get('service',[])):
             values.append('DELETE');notes.append('Cancelled Service rule');continue
         keys=row_keys(row,mapping,params,work.columns);hits={role:set().union(*(index[role].get(token,set()) for token in tokens)) if tokens else set() for role,tokens in keys.items()};method=next((role for role in PRIORITY if hits[role]),None)
-        if method is None:values.append('No match');notes.append('No matching mapped identity information');continue
+        row_words=set(w for tokens in keys['name'] for w in tokens)
+        typed=sorted(keys['id']);unlisted=[t for t in typed if not index['id'].get(t)]
+        if method is None:
+            if keep_unlisted and returns_id and len(unlisted)==1:
+                values.append(unlisted[0]);notes.append(f'CHECK LIST: {unlisted[0]} is not on the list; kept as typed');continue
+            values.append('No match');notes.append('No matching mapped identity information');continue
         # Strong evidence must not point to different people. Names are fallbacks.
-        candidates=set().union(*(hits[role] for role in ('id','email','phone'))) if method in {'id','email','phone'} else hits[method]
-        matched=[records[i] for i in sorted(candidates)];identifiers=set().union(*(record[0] for record in matched));returned={}
-        for record in matched:
-            value=record[2];key=normalize(value).casefold()
-            if key and key!='no match':returned.setdefault(key,value)
-        sources=' | '.join(record[3]+' row '+str(record[4]) for record in matched);reason=LABELS[method]+'; sources: '+sources
-        # A duplicate name that resolves to different IDs is ambiguous even when the return field agrees.
-        emails=set().union(*(record[1] for record in matched))
-        if len(identifiers)>1 or not identifiers and len(emails)>1 or len(returned)>1:
+        strong=method in {'id','email','phone'}
+        candidates=set().union(*(hits[role] for role in ('id','email','phone'))) if strong else hits[method]
+        hits_by_record={}
+        for role in PRIORITY:
+            for i in hits[role]:hits_by_record.setdefault(i,set()).add(role)
+        matched=[(i,records[i]) for i in sorted(candidates)];people=_people(matched,hits_by_record,row_words)
+        sources=' | '.join(record[3]+' row '+str(record[4]) for _,record in matched);reason=LABELS[method]+'; sources: '+sources
+        chosen=None;how=''
+        usable_people=[person for person in people if normalize(person['value']) and normalize(person['value']).casefold()!='no match']
+        if len(people)==1:chosen=people[0]
+        elif len(usable_people)==1 and not any(person['records'][0][0] for person in people if person is not usable_people[0]):
+            # the other matches are list rows with no ID and nothing to return (a blank or broken row): not a rival
+            chosen=usable_people[0]
+        elif not strong and len(usable_people)>1:
+            best=max(person['score'] for person in usable_people);top=[person for person in usable_people if person['score']==best]
+            if best>0 and len(top)==1:chosen=top[0];how='CHECK NAME: several people on the list share this name; chose the one whose full name matches best'
+        elif strong and len(usable_people)>1:
+            by_id=[person for person in usable_people if 'id' in person['via']]
+            others=[person for person in usable_people if person not in by_id]
+            best=max(person['score'] for person in usable_people)
+            top=[person for person in usable_people if person['score']==best]
+            def story():
+                return '; '.join(f"{_via_words(person['via'])} point{'s' if len(person['via'])==1 else ''} to {person['value']}"+(' (the name matches)' if person['score'] else '') for person in usable_people)
+            if len(by_id)==1 and by_id[0]['score']>0 and by_id[0]['score']>max((p['score'] for p in others),default=0):
+                chosen=by_id[0];how='the name agrees with the typed ID; '+story()
+            elif rule=='Use the typed ID' and len(by_id)==1:
+                chosen=by_id[0];how='CHECK CONFLICT: kept the typed ID; '+story()
+            elif rule=='Use the best name match' and best>0 and len(top)==1:
+                chosen=top[0];how='CHECK CONFLICT: used the best name match; '+story()
+            else:
+                values.append('No match');notes.append('CHECK CONFLICT: '+story()+'; '+reason);continue
+        if chosen is None:
+            returned={normalize(p['value']).casefold():p['value'] for p in usable_people}
             values.append('No match');notes.append('CHECK AMBIGUOUS: conflicting records or returned values; '+reason+'; candidates: '+' | '.join(returned.values()));continue
-        if not returned:values.append('No match');notes.append('Matched record has no returned value; '+reason);continue
-        values.append(next(iter(returned.values())));notes.append('Matched by '+reason)
+        value=chosen['value']
+        if not normalize(value) or normalize(value).casefold()=='no match':values.append('No match');notes.append('Matched record has no returned value; '+reason);continue
+        # A duplicate name that resolves to different IDs is ambiguous even when the return field agrees.
+        ids=set().union(*(record[0] for record in chosen['records']))
+        emails=set().union(*(record[1] for record in chosen['records']))
+        if len(ids)>1 or not ids and len(emails)>1:
+            values.append('No match');notes.append('CHECK AMBIGUOUS: conflicting records or returned values; '+reason+'; candidates: '+value);continue
+        note=('Matched by '+reason) if not how else (how+'; '+reason if how.startswith('CHECK') else 'Matched by '+LABELS[method]+'; '+how+'; sources: '+sources)
+        if strong and row_words and chosen['score']==0 and any(record[5] for record in chosen['records']):
+            note='CHECK NAME: the name on this row does not match the list; '+note
+        if unlisted and returns_id and value not in unlisted:
+            note+=f"; the typed {', '.join(unlisted)} is not on the list"
+        values.append(value);notes.append(note)
     return values,notes
