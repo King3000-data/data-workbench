@@ -77,10 +77,10 @@ class PeopleMatchingTests(unittest.TestCase):
         self.assertFalse(notes[0].startswith('CHECK'))
 
     def test_middle_name_breaks_a_tie_between_two_people_with_the_same_name(self):
-        roster = pd.DataFrame({'ID': ['L20000001', 'L20000002'], 'Name': ['Hale, Drew Ann', 'Hale, Drew Lee'], 'Email': ['', '']})
+        roster = pd.DataFrame({'ID': ['L30000001', 'L30000002'], 'Name': ['Hale, Drew Ann', 'Hale, Drew Lee'], 'Email': ['', '']})
         frame = pd.DataFrame({'Typed': [''], 'Mail': [''], 'Who': ['Drew Lee Hale']})
         out = execute(frame, [step()], {'Roster': roster})
-        self.assertEqual(out.Found.tolist(), ['L20000002'])
+        self.assertEqual(out.Found.tolist(), ['L30000002'])
         frame = pd.DataFrame({'Typed': [''], 'Mail': [''], 'Who': ['Drew Hale']})
         self.assertEqual(execute(frame, [step()], {'Roster': roster}).Found.tolist(), ['No match'])
 
