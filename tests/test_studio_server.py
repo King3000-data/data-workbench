@@ -74,7 +74,7 @@ class StudioTests(unittest.TestCase):
             'append': None,  # covered separately (needs matching columns)
             'compare_columns': (['Email', 'Notes'], {}),
             'compare_all': ([], {'compare_pairs': [['Email', 'Email']]}, [{'alias': self.ref.label, 'left': ['ID'], 'right': ['ID'], 'values': []}]),
-            'duplicates': (['ID'], {}), 'deduplicate': (['ID'], {}),
+            'duplicates': (['ID'], {}), 'deduplicate': (['ID'], {}), 'realign_rows': ([], {}),
             'required': (['Notes'], {}), 'email': (['Email'], {}), 'pattern': (['ID'], {'pattern': 'L[0-9]{8}'}),
             'allowed': (['Term'], {'allowed': ['Fall']}),
             'numeric': (['Credits'], {'thousands': True}), 'date': None, 'format': None,

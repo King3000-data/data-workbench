@@ -1161,5 +1161,37 @@
 ],
 "Select Fall and Spring; retain ID; Entire table.",
 "Working table"
+],
+"realign_rows": [
+[
+"Name",
+"Email",
+"Phone",
+"Service"
+],
+[
+[
+"Ana Ruiz",
+"",
+"ana@example.edu",
+"4095550101"
+]
+],
+[
+"Name",
+"Email",
+"Phone",
+"Service"
+],
+[
+[
+"Ana Ruiz",
+"ana@example.edu",
+"4095550101",
+""
+]
+],
+"Rows whose cells slid one column right are moved back; only the blank cell that pushed them over is dropped.",
+"Working table"
 ]
 }
